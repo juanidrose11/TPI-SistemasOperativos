@@ -1,57 +1,16 @@
-'''
-Accion AsignarMemoria (P: arreglo de procesos):Memoria 
-
-memoria: arreglo de particion[1..4]
-
-particion: registro de 
-        IdParticion: N 
-        EstadoParticion: {'Ocupado', 'Liberado'}
-        TamanoTotal: N  
-        TamanoOcupado: N 
-        TamanoDisponible: N
-        IdProceso: N
-
-p: arreglo de procesos
-
-proceso: registro de 
-        IdProceso: N 
-        Estado:{'En cola', 'En ejecucion', 'Bloqueado'}
-        Tamano: N 
-        IdUsuario: AN 
-        IdProcesoPadre: N  
-
-tamanoMem: N 
-
-UP: N(1)
-
-Proceso 
-    // Cargar procesos --> first fit --> suponemos que ya estan las particiones en el arreglo recibido como parametro
-    band=Falso 
-    UP=2 
-    i=1 
-    Mientras band = Falso Hacer 
-        Si memoria[UP].Estado = 'Disponible' and memoria[UP].TamanoDisponible = memoria[UP].TamanoTotal AND memoria[UP].TamanoDisponible >= p[i].Tamano entonces   
-            memoria[UP].IdProceso:= p[i].IdProceso 
-            memoria[UP].TamanoOcupado= p[i].Tamano 
-            memoria[UP].TamanoDisponible= memoria[i].TamanoTotal - memoria[i].TamanoOcupado
-            memoria[UP].Estado= 'Ocupado'
-            i:= i+1 
-        Sino 
-            UP= UP+1 
-        FinSi
-        Si memoria[1..4].estado = 'Ocupado' entonces  //si todos los espacios de memoria estan ocupados, salgo del bucle 
-            band= VERDADERO 
-        FinSi 
-    FinMientras 
-    Imprimir(Memoria) //Es un bucle nms que itera cada posicion del arreglo memoria
-'''
-
-#hola
-
 from dataclasses import dataclass, field #libreria para trabajar con clases
 import csv #libreria para leer archivos de .csv
 import time 
 from enum import Enum 
+
+import tkinter # libreria para interfaz grafica
+
+#lectura de archivos csv
+with open('procesos.csv', newline=',') as csvfile: #la coma en newline es para los datos se separen con coma
+    reader = csv.DictReader(csvfile)
+    for col in reader: #columnas
+        print(col['id'], col['tiempo_arrivo'], col['tiempo_irrupcion'], col['tamaño'])
+
 
 #Definicion de estructuras 
 @dataclass 
@@ -73,24 +32,24 @@ class Proceso:
         self.tiempo_res = tiempo_irr   # tiempo restante
         self.tiempo_espera = 0   # tiempo de espera
         self.idPart = None           # partición asignada
-        self._state = Estado.new
+        self._estado = Estado.nuevo
         self.tamaño = None 
 
     # Es para controlar estados que sean validos, como si solo pudiera tomar ciertos valores fijos, como si feura una constante 
     @property
-    def state(self):
-        return self._state
+    def Estado(self):
+        return self._estado
 
-    @state.setter
-    def state(self, value):
+    @Estado.setter
+    def Estado(self, value):
         if isinstance(value, Estado):
-            self._state = value
+            self._estado = value
         elif isinstance(value, str) and value in Estado._value2member_map_:
-            self._state = Estado(value)
+            self._estado = Estado(value)
         else:
             raise ValueError(f"Estado inválido: {value}")
        
-        print(f"[INFO] Proceso {self.idproceso} cambió a estado {self._state.value}") #Informar que cambio de estado 
+        print(f"[INFO] Proceso {self.idproceso} cambió a estado {self._estado.value}") #Informar que cambio de estado 
 
 class Particion: 
     def __init__(self, par_id, tamaño): #solamente lo que el objeto recibira como parametro
@@ -112,11 +71,16 @@ def cargar_particiones():
     Part2= Particion(par_id=2, tamaño= 150)
     Part3= Particion(par_id=3, tamaño= 50)
     return [Part1, Part2, Part3]
-#Proceso
+
+
+#----------------------------PROCESO--------------------------------------
 #P= Particion(par_id=1, tamaño= 500)
+
+
+
 
 Procesos= cargar_procesos()
 
-for p in Procesos: 
-    print('IdProceso: ', p.id_proceso)
+for p in Procesos:
+    print('IdProceso: ', p.idproceso)
 # print(Part1.__dict__ ,'/n', P1.__dict__, 
