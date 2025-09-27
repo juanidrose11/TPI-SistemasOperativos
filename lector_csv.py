@@ -7,3 +7,4 @@ def lector_csv(rutaArchivo):
         filas = list(lector) #transforma el lector en una lista de diccionarios
         for fila in filas:
             print(fila) #imprime cada fila del archivo csv
+    return filas #devuelve la lista de diccionarios
