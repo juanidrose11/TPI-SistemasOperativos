@@ -46,7 +46,7 @@ Proceso
     Imprimir(Memoria) //Es un bucle nms que itera cada posicion del arreglo memoria
 '''
 
-
+#hola
 
 from dataclasses import dataclass, field #libreria para trabajar con clases
 import csv #libreria para leer archivos de .csv
