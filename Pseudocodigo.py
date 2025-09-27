@@ -48,33 +48,33 @@ Proceso
 
 
 
-from dataclasses import dataclass, field 
-import csv 
-import time
+from dataclasses import dataclass, field #libreria para trabajar con clases
+import csv #libreria para leer archivos de .csv
+import time 
 from enum import Enum 
 
 #Definicion de estructuras 
 @dataclass 
 
 #Ambiente 
-class StateProcess(Enum): 
-    new= 'New'
-    ready= 'Ready'
-    suspended= 'Suspended'
-    exec = 'Exec' #ejecutandose 
-    finished = 'Finished'
+class Estado(Enum): 
+    nuevo= 'Nuevo'
+    listo= 'Listo'
+    suspendido= 'Suspendido'
+    ejecutandose = 'Ejecutandose' 
+    terminado = 'Terminado'
 
 
-class Process:
-    def __init__(self, idprocess, arr_time, burst_time, size):
-        self.idprocess = idprocess
-        self.arr_time = arr_time
-        self.burst_time = burst_time
-        self.rem_time = burst_time   # tiempo restante
-        self.waiting_time = 0
+class Proceso:
+    def __init__(self, idproceso, tiempo_arr, tiempo_irr, tamaño):
+        self.idproceso = idproceso
+        self.tiempo_arr = tiempo_arr   # tiempo de arrivo
+        self.tiempo_irr = tiempo_irr   # tiempo de irrupcion
+        self.tiempo_res = tiempo_irr   # tiempo restante
+        self.tiempo_espera = 0   # tiempo de espera
         self.idPart = None           # partición asignada
-        self._state = StateProcess.new
-        self.size = None 
+        self._state = Estado.new
+        self.tamaño = None 
 
     # Es para controlar estados que sean validos, como si solo pudiera tomar ciertos valores fijos, como si feura una constante 
     @property
@@ -83,41 +83,40 @@ class Process:
 
     @state.setter
     def state(self, value):
-        if isinstance(value, StateProcess):
+        if isinstance(value, Estado):
             self._state = value
-        elif isinstance(value, str) and value in StateProcess._value2member_map_:
-            self._state = StateProcess(value)
+        elif isinstance(value, str) and value in Estado._value2member_map_:
+            self._state = Estado(value)
         else:
             raise ValueError(f"Estado inválido: {value}")
        
-        print(f"[INFO] Proceso {self.idprocess} cambió a estado {self._state.value}") #Informar que cambio de estado 
+        print(f"[INFO] Proceso {self.idproceso} cambió a estado {self._state.value}") #Informar que cambio de estado 
 
-class Partition: 
-    def __init__(self, pid, size): #solamente lo que el objeto recibira como parametro
-        self.pid  = pid  
-        self.size =  int(size) 
-        self.id_process = None 
-        self.internal_frag= 0 
+class Particion: 
+    def __init__(self, par_id, tamaño): #solamente lo que el objeto recibira como parametro
+        self.par_id  = par_id  
+        self.tamaño =  int(tamaño) 
+        self.id_proceso = None 
+        self.frag_int= 0 #fragmentacion interna
     
 
-def load_process():                 #Instanciar objetos de procesos
-    P1 = Process(1, arr_time=0, burst_time=20,size= 20)
-    P2 = Process(2, arr_time=1, burst_time=15, size= 20)
-    P3 = Process(3, arr_time=2, burst_time=10, size= 40)
-    P4 = Process(4, arr_time=3, burst_time=12, size= 15)
+def cargar_procesos():                 #Instanciar objetos de procesos
+    P1 = Proceso(1, tiempo_arr=0, tiempo_irr=20, tamaño= 20)
+    P2 = Proceso(2, tiempo_arr=1, tiempo_irr=15, tamaño= 20)
+    P3 = Proceso(3, tiempo_arr=2, tiempo_irr=10, tamaño= 40)
+    P4 = Proceso(4, tiempo_arr=3, tiempo_irr=12, tamaño= 15)
     return [P1, P2, P3, P4]
 
-def load_partitions(): 
-    Part1= Partition(pid=1, size= 250)
-    Part2= Partition(pid=2, size= 150)
-    Part3= Partition(pid=3, size= 50)
+def cargar_particiones(): 
+    Part1= Particion(par_id=1, tamaño= 250)
+    Part2= Particion(par_id=2, tamaño= 150)
+    Part3= Particion(par_id=3, tamaño= 50)
     return [Part1, Part2, Part3]
 #Proceso
+#P= Particion(par_id=1, tamaño= 500)
 
-#P= Partition(pid=1, size= 500)
-
-Procesos= load_process()
+Procesos= cargar_procesos()
 
 for p in Procesos: 
-    print('IdProceso: ', p.idprocess)
+    print('IdProceso: ', p.id_proceso)
 # print(Part1.__dict__ ,'/n', P1.__dict__, 
