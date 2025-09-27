@@ -1,16 +1,7 @@
 from dataclasses import dataclass, field #libreria para trabajar con clases
-import csv #libreria para leer archivos de .csv
 import time 
 from enum import Enum 
-
 import tkinter # libreria para interfaz grafica
-
-#lectura de archivos csv
-with open('procesos.csv', newline=',') as csvfile: #la coma en newline es para los datos se separen con coma
-    reader = csv.DictReader(csvfile)
-    for col in reader: #columnas
-        print(col['id'], col['tiempo_arrivo'], col['tiempo_irrupcion'], col['tamaño'])
-
 
 #Definicion de estructuras 
 @dataclass 
