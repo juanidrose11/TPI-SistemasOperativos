@@ -24,7 +24,7 @@ class Proceso:
         self.tiempo_espera = 0   # tiempo de espera
         self.idPart = None           # partición asignada
         self._estado = Estado.nuevo
-        self.tamaño = None 
+        self.tamaño = tamaño 
 
     # Es para controlar estados que sean validos, como si solo pudiera tomar ciertos valores fijos, como si feura una constante 
     @property
@@ -49,32 +49,26 @@ class Particion:
         self.id_proceso = None 
         self.frag_int= 0 #fragmentacion interna
     
+def cargar_archivo():
+    with open('procesos.csv', newline='',encoding='utf-8') as archivoL:
+        lector = csv.reader(archivoL, delimiter=',')  
+        filasProcesos= list(lector)
+    return filasProcesos
 
-def cargar_archivo(RutaArchivo):
-    def col(i): 
-        return lector.fieldnames[i]
+filasProcesos=cargar_archivo() 
 
-    with open(str(RutaArchivo), newline='',encoding='utf-8') as archivoL:
-        lector = csv.DictReader(archivoL, delimiter=',')  
-    filasProcesos= list(lector)
+def cargar_procesos(filasProcesos):
+    listaProcesos= [] 
+    for i in range(1, len(filasProcesos)): #comenzar en 1 para evitar la fila de encabezado 
+        idproceso= filasProcesos[i][0]
+        tiempo_arr= int(filasProcesos[i][1])
+        tiempo_irr= int(filasProcesos[i][2])
+        tamaño= int(filasProcesos[i][3])
+        proceso= Proceso(idproceso, tiempo_arr, tiempo_irr, tamaño)
+        listaProcesos.append(proceso)
+    return list(listaProcesos)
 
-def cargar_procesos():                 #Instanciar objetos de procesos
-   procesosNuevos=[]
-   i=1 
-   for i in range(len(filasProcesos)):
-       p= Proceso(idproceso= filasProcesos[i][col(0)], tiempo_arr= int(filasProcesos[i][col(1)]),  tiempo_irr= int(filasProcesos[i][col(2)]), tamaño= int(filasProcesos[i][col(3)]))
-       procesosNuevos.append(p)
-    return procesosNuevos
+ProcesosNuevos= cargar_procesos(filasProcesos) #Procesos cargados desde el archivo CSV
 
-def cargar_particiones(): 
-    Part1= Particion(par_id=1, tamaño= 250)
-    Part2= Particion(par_id=2, tamaño= 150)
-    Part3= Particion(par_id=3, tamaño= 50)
-    return [Part1, Part2, Part3]
-
-
-#----------------------------PROCESO--------------------------------------
-#P= Particion(par_id=1, tamaño= 500)
-cargar_archivo(procesos.csv)
-cargar_procesos()
-# print(Part1.__dict__ ,'/n', P1.__dict__, 
+for i in range(len(ProcesosNuevos)):
+    print(ProcesosNuevos[i].idproceso, ProcesosNuevos[i].tiempo_arr, ProcesosNuevos[i].tiempo_irr, ProcesosNuevos[i].tamaño, ProcesosNuevos[i].Estado.value)
