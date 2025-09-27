@@ -1,18 +1,9 @@
 import csv #libreria para leer archivos de .csv
 
-
-#lector.fieldnames[] selecciona la columna 
-#filasProcesos[] selecciona la fila correspondiente  
-# filasprocesos[][lector.fieldnames..] la interseccion fila x columna
-
-#lector
-
-def col(i): 
-    return lector.fieldnames[i]
-
-with open('procesos.csv', newline='',encoding='utf-8') as archivoL:
-    lector = csv.DictReader(archivoL, delimiter=',')  
-    filasProcesos= list(lector)
-    for i in range(len(filasProcesos)): 
-        print(filasProcesos[i][col(1)])
-        
+#lector de archivos csv
+def lector_csv(rutaArchivo):
+    with open(rutaArchivo, newline='', encoding='utf-8') as archivo:
+        lector = csv.DictReader(archivo, delimiter=',') #lee el archivo csv y lo convierte en un diccionario
+        filas = list(lector) #transforma el lector en una lista de diccionarios
+        for fila in filas:
+            print(fila) #imprime cada fila del archivo csv

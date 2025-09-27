@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field #libreria para trabajar con clases
 import time 
 from enum import Enum 
-import tkinter # libreria para interfaz grafica
 
 #Definicion de estructuras 
 @dataclass 
