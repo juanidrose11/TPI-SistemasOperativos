@@ -2,7 +2,7 @@ from dataclasses import dataclass, field #libreria para trabajar con clases
 import time 
 from enum import Enum 
 import tkinter # libreria para interfaz grafica
-
+import csv
 #Definicion de estructuras 
 @dataclass 
 
@@ -50,12 +50,21 @@ class Particion:
         self.frag_int= 0 #fragmentacion interna
     
 
+def cargar_archivo(RutaArchivo):
+    def col(i): 
+        return lector.fieldnames[i]
+
+    with open(str(RutaArchivo), newline='',encoding='utf-8') as archivoL:
+        lector = csv.DictReader(archivoL, delimiter=',')  
+    filasProcesos= list(lector)
+
 def cargar_procesos():                 #Instanciar objetos de procesos
-    P1 = Proceso(1, tiempo_arr=0, tiempo_irr=20, tamaño= 20)
-    P2 = Proceso(2, tiempo_arr=1, tiempo_irr=15, tamaño= 20)
-    P3 = Proceso(3, tiempo_arr=2, tiempo_irr=10, tamaño= 40)
-    P4 = Proceso(4, tiempo_arr=3, tiempo_irr=12, tamaño= 15)
-    return [P1, P2, P3, P4]
+   procesosNuevos=[]
+   i=1 
+   for i in range(len(filasProcesos)):
+       p= Proceso(idproceso= filasProcesos[i][col(0)], tiempo_arr= int(filasProcesos[i][col(1)]),  tiempo_irr= int(filasProcesos[i][col(2)]), tamaño= int(filasProcesos[i][col(3)]))
+       procesosNuevos.append(p)
+    return procesosNuevos
 
 def cargar_particiones(): 
     Part1= Particion(par_id=1, tamaño= 250)
@@ -66,12 +75,6 @@ def cargar_particiones():
 
 #----------------------------PROCESO--------------------------------------
 #P= Particion(par_id=1, tamaño= 500)
-
-
-
-
-Procesos= cargar_procesos()
-
-for p in Procesos:
-    print('IdProceso: ', p.idproceso)
+cargar_archivo(procesos.csv)
+cargar_procesos()
 # print(Part1.__dict__ ,'/n', P1.__dict__, 
