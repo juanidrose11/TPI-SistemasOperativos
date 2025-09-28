@@ -1,9 +1,9 @@
 #modulo para los procesos
-from dataclasses import dataclass, field #libreria para trabajar con clases
+from dataclasses import dataclass #libreria para trabajar con clases
 import time #libreria para trabajar con tiempo
 from enum import Enum #libreria para trabajar con enumeraciones
 
-#Definicion de estructuras 
+#Definicion de estructuras
 @dataclass
 
 #clase para los estados de los procesos
