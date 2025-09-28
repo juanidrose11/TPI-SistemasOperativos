@@ -1,0 +1,41 @@
+{
+  "CTk": {
+    "fg_color": ["#181C26", "#181C26"],
+    "corner_radius": 10
+  },
+  "CTkButton": {
+    "fg_color": ["#A259FF", "#A259FF"],
+    "hover_color": ["#BE6EEF", "#BE6EEF"],
+    "text_color": ["#FFFFFF", "#FFFFFF"],
+    "text_color_disabled": ["#BFBFBF", "#BFBFBF"],
+    "corner_radius": 10,
+    "border_width": 0,
+    "border_color": ["#A259FF", "#A259FF"]
+  },
+  "CTkFrame": {
+    "fg_color": ["#232837", "#232837"],
+    "border_width": 0,
+    "corner_radius": 10,
+    "border_color": ["#232837", "#232837"]
+  },
+  "CTkLabel": {
+    "fg_color": ["#232837", "#232837"],
+    "text_color": ["#FFFFFF", "#FFFFFF"],
+    "corner_radius": 10
+  },
+  "CTkTextbox": {
+    "fg_color": ["#232837", "#232837"],
+    "text_color": ["#FFFFFF", "#FFFFFF"],
+    "corner_radius": 10,
+    "border_width": 0,
+    "border_color": ["#232837", "#232837"],
+    "scrollbar_button_color": ["#181C26", "#181C26"],
+    "scrollbar_button_hover_color": ["#232837", "#232837"]
+  },
+  "CTkScrollbar": {
+    "fg_color": ["#181C26", "#181C26"],
+    "hover_color": ["#232837", "#232837"],
+    "corner_radius": 10,
+    "border_width": 0
+  }
+}
