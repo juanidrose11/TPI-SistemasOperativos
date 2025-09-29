@@ -7,21 +7,20 @@ import particiones as part #importa el modulo particiones.py
 
 def iniciar_interfaz():
     #configuracion de la ventana principal
-    ctk.set_appearance_mode("dark")  # Modo oscuro
-    ctk.set_default_color_theme("tema_purpura.json")  # Tema de color
-    ventana = ctk.CTk(fg_color="#12161E") #color de fondo de la ventana
+    ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
+    ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
+    ventana = ctk.CTk() #color de fondo de la ventana
     ventana.title("Simulador") #titulo de la ventana
-    ventana.geometry("1024x680")
+    ventana.geometry("1024x680") #tamaño de la ventana cuando no esta en zoom
     ventana.after(1, lambda: ventana.state('zoomed')) #espera y luego pone en pantalla grande
-    '''color para subventanas "#232837" '''
 
     #cargar los procesos en la subventana
     def mostrar_procesos(procesos):
-        # Limpia los widgets anteriores (excepto el título)
+        # limpia los widgets anteriores (excepto el título)
         for widget in subventana_procesos.winfo_children():
             if widget != titulo_procesos:
               widget.destroy()
-        # Muestra cada proceso como un label, uno debajo del otro
+        # muestra cada proceso como un label, uno debajo del otro
         for i, proceso in enumerate(procesos):
             fila = ctk.CTkLabel(
                 subventana_procesos,
@@ -30,7 +29,7 @@ def iniciar_interfaz():
                 anchor="center",
                 width=320
             )
-            fila.place(x=10, y=50 + i*30)  # Espaciado vertical
+            fila.place(x=10, y=50 + i*30)  # espaciado vertical
 
     #cargar particiones en su subventana
     def mostrar_particiones(particiones):
@@ -61,14 +60,14 @@ def iniciar_interfaz():
     boton_abrir.place(x=20, y=20)
     
     #subventana para mostrar los procesos
-    subventana_procesos = ctk.CTkFrame(ventana, width=360, height=380, fg_color="#232837", corner_radius=10) #subventana para mostrar los procesos
+    subventana_procesos = ctk.CTkFrame(ventana, width=360, height=380, corner_radius=10) #subventana para mostrar los procesos
     subventana_procesos.place(x=20, y=80)
     #titulo de la subventana
     titulo_procesos = ctk.CTkLabel(subventana_procesos, text="💻  Procesos", font=("Segoe UI Variable Display Semib", 20))
     titulo_procesos.place(x=10, y=10)
 
     #subventana para mostrar las particiones
-    subventana_particiones = ctk.CTkFrame(ventana, width=360, height=200, fg_color="#232837", corner_radius=10) #subventana para mostrar las particiones
+    subventana_particiones = ctk.CTkFrame(ventana, width=360, height=200, corner_radius=10) #subventana para mostrar las particiones
     subventana_particiones.place(x=20, y=480)
     mostrar_particiones(part.cargar_particiones())
     #titulo de la subventana
