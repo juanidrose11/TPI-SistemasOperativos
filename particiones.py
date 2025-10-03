@@ -16,7 +16,7 @@ class Particion:
     
 def cargar_particiones():
     memoria=[]
-    P0= Particion('SO', 100, 'Ocupada')
+    P0= Particion('SO', 100, 'Ocupado')
     P1= Particion('P1', 250, 'Libre')
     P2= Particion('P2', 150, 'Libre')    
     P3 = Particion('P3', 50, 'Libre')
@@ -27,7 +27,7 @@ def cargar_particiones():
     return list(memoria)
 
 Particiones=cargar_particiones()
-for i in range(len(Particiones)): #Reportar las particiones cargadas
-    print(Particiones[i].par_id, Particiones[i].tamaño, Particiones[i].estado) 
+#for i in range(len(Particiones)): #Reportar las particiones cargadas
+    #print(Particiones[i].par_id, Particiones[i].tamaño, Particiones[i].estado) 
 
 

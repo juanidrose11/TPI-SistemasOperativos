@@ -2,12 +2,13 @@ import customtkinter as ctk #libreria para interfaz grafica custom
 import tkinter #libreria para interfaz grafica
 from tkinter import filedialog #libreria para abrir archivos
 import lector_csv as lector #importa el modulo lector_csv.py
-import procesos as p #importa el modulo procesos.py
+import procesos as pro #importa el modulo procesos.py
 import particiones as part #importa el modulo particiones.py
 import cpu
 
 def iniciar_interfaz():
-    proc_nuevos = list
+    proc_nuevos = []
+    Particiones = part.cargar_particiones()
     #configuracion de la ventana principal
     ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
     ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
@@ -17,21 +18,31 @@ def iniciar_interfaz():
     ventana.after(1, lambda: ventana.state('zoomed')) #espera y luego pone en pantalla grande
 
     #cargar los procesos en la subventana
-    def mostrar_procesos(procesos):
+    def mostrar_procesos(listaProcesos):
         # limpia los widgets anteriores (excepto el título)
         for widget in subventana_procesos.winfo_children():
             if widget != titulo_procesos:
               widget.destroy()
+        #agrega la primera fila que seria el titulo "ID,tamaño,etc"
+        fila = ctk.CTkLabel(
+            subventana_procesos,
+            text="ID | Tamaño | Arribo | Irrupcion | Estado",
+            font=("Segoe UI Variable Display Semib", 14),
+            anchor="w",
+            width=350
+            )
+        fila.place(x=10, y=50)
         # muestra cada proceso como un label, uno debajo del otro
-        for i, proceso in enumerate(procesos):
+        for i, proceso in enumerate(listaProcesos):
+            texto = f"{proceso.idproceso} | {proceso.tamaño}K | {proceso.tiempoArribo} | {proceso.tiempoIrrupcion} | {proceso.estado}"
             fila = ctk.CTkLabel(
                 subventana_procesos,
-                text=str(proceso),
+                text=texto,
                 font=("Segoe UI Variable Display Semib", 14),
-                anchor="center",
-                width=320
+                anchor="w",
+                width=350
             )
-            fila.place(x=10, y=50 + i*30)  # espaciado vertical
+            fila.place(x=10, y=80 + i*30)  # espaciado vertical
 
     #cargar particiones en su subventana
     def mostrar_particiones(particiones):
@@ -45,33 +56,42 @@ def iniciar_interfaz():
                 subventana_particiones, 
                 text=str(particion),
                 font=("Segoe UI Variable Display Semib", 18), 
-                anchor="center",
+                anchor="w",
                 width=320
             )
             fila.place(x=10, y=50 + i*30)
             
-    #cargar cpu en su subventana
-    def mostrar_cpu(proc_cargado):
-        # elimina cpu anteriores
+    #cargar proceso en la subventana de cpu
+    def mostrar_cpu(proceso_cpu):
         for widget in subventana_cpu.winfo_children():
             if widget != titulo_cpu:
                 widget.destroy()
-        # agrega cada particion como un label
-        for i, proc_cargado in enumerate(proc_cargado):
+        if proceso_cpu:
+            texto = f"Ejecutando: {proceso_cpu.idproceso}\nTamaño: {proceso_cpu.tamaño}K\nArribo: {proceso_cpu.tiempoArribo}\nIrrupcion: {proceso_cpu.tiempoIrrupcion}\nEstado: {proceso_cpu.estado}\nTiempo restante: {proceso_cpu.tiempo_res}"
             fila = ctk.CTkLabel(
                 subventana_cpu, 
-                text=str(proc_cargado),
+                text=texto,
                 font=("Segoe UI Variable Display Semib", 18), 
+                anchor="center",
+                width=320,
+                justify="left"
+            )
+            fila.place(x=10, y=50)
+        else:
+            fila = ctk.CTkLabel(
+                subventana_cpu, 
+                text="CPU Libre\nNo hay ningun proceso ejecutandose",
+                font=("Segoe UI Variable Display Semib", 16), 
                 anchor="center",
                 width=320
             )
-            fila.place(x=10, y=50 + i*30)
+            fila.place(x=10, y=50)
 
     #boton para iniciar simulacion
     def boton_simular():
-        cpu.simulador(proc_nuevos,Particiones)
         proc_cargado = cpu.simulador(proc_nuevos,Particiones)
         mostrar_cpu(proc_cargado)
+        mostrar_particiones(Particiones) #actualiza las particiones
         
     boton_simular = ctk.CTkButton(ventana, text="🚀 Simular", command=boton_simular,font=("Segoe UI Variable Display Semib", 16),width=200,height=50)
     boton_simular.place(x=1000, y=20)
@@ -81,10 +101,10 @@ def iniciar_interfaz():
         rutaArchivo = filedialog.askopenfilename(title="abrir archivo", filetypes=[("Archivos CSV", "*.csv")]) #title es para el titulo de la ventana, filetypes es para filtrar los tipos de archivos
         if rutaArchivo:
             filasProcesos = lector.lector_csv(rutaArchivo) #lista de procesos leidos del archivo csv
-            mostrar_procesos(filasProcesos)
-            proc_nuevos = filasProcesos
-            p.cargar_procesos(filasProcesos) #carga los procesos en la lista de procesos nuevos
-            
+            listaProcesos = pro.cargar_procesos(filasProcesos) #llama a la funcion de procesos para cargarlos
+            nonlocal proc_nuevos
+            proc_nuevos = listaProcesos
+            mostrar_procesos(listaProcesos)
             
     boton_abrir = ctk.CTkButton(ventana, text="📁  Abrir archivo CSV", command=boton_abrir,font=("Segoe UI Variable Display Semib", 16),width=200,height=50) #se pone la funcion sin parentesis para que no se ejecute al iniciar la ventana
     boton_abrir.place(x=20, y=20)
@@ -100,7 +120,7 @@ def iniciar_interfaz():
     subventana_particiones = ctk.CTkFrame(ventana, width=360, height=200, corner_radius=10) #subventana para mostrar las particiones
     subventana_particiones.place(x=20, y=480)
     mostrar_particiones(part.cargar_particiones())
-    Particiones = part.cargar_particiones()
+    
     #titulo de la subventana
     titulo_particiones = ctk.CTkLabel(subventana_particiones, text="⌸  Particiones", font=("Segoe UI Variable Display Semib", 20))
     titulo_particiones.place(x=10, y=10)
@@ -108,6 +128,14 @@ def iniciar_interfaz():
     #subventana de cpu
     subventana_cpu = ctk.CTkFrame(ventana, width=360, height=200, corner_radius=10) #subventana para mostrar la cpu
     subventana_cpu.place(x=1000, y=80)
+    fila = ctk.CTkLabel(
+                subventana_cpu, 
+                text="CPU Libre\nNo hay ningun proceso ejecutandose",
+                font=("Segoe UI Variable Display Semib", 16), 
+                anchor="center",
+                width=320
+            )
+    fila.place(x=10, y=50)
     #titulo de la subventana
     titulo_cpu = ctk.CTkLabel(subventana_cpu, text="💻  CPU", font=("Segoe UI Variable Display Semib", 20))
     titulo_cpu.place(x=10, y=10)
