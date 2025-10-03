@@ -1,5 +1,7 @@
 from dataclasses import dataclass #libreria para trabajar con clases
 
+Particiones = [] #lista de particiones
+
 #Definicion de estructuras 
 @dataclass
 
@@ -24,10 +26,9 @@ def cargar_particiones():
     memoria.append(P1)
     memoria.append(P2)
     memoria.append(P3)
-    return list(memoria)
+    global Particiones 
+    Particiones = memoria
 
-Particiones=cargar_particiones()
-#for i in range(len(Particiones)): #Reportar las particiones cargadas
-    #print(Particiones[i].par_id, Particiones[i].tamaño, Particiones[i].estado) 
-
+#cargar_particiones()
+#print (Particiones[1])
 

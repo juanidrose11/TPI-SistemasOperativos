@@ -3,12 +3,10 @@ import tkinter #libreria para interfaz grafica
 from tkinter import filedialog #libreria para abrir archivos
 import lector_csv as lector #importa el modulo lector_csv.py
 import procesos as pro #importa el modulo procesos.py
-import particiones as part #importa el modulo particiones.py
 import cpu
 
-def iniciar_interfaz():
+def iniciar_interfaz(Particiones):
     proc_nuevos = []
-    Particiones = part.cargar_particiones()
     #configuracion de la ventana principal
     ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
     ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
@@ -54,7 +52,7 @@ def iniciar_interfaz():
         for i, particion in enumerate(particiones):
             fila = ctk.CTkLabel(
                 subventana_particiones, 
-                text=str(particion),
+                text=particion,
                 font=("Segoe UI Variable Display Semib", 18), 
                 anchor="w",
                 width=320
@@ -119,7 +117,7 @@ def iniciar_interfaz():
     #subventana para mostrar las particiones
     subventana_particiones = ctk.CTkFrame(ventana, width=360, height=200, corner_radius=10) #subventana para mostrar las particiones
     subventana_particiones.place(x=20, y=480)
-    mostrar_particiones(part.cargar_particiones())
+    mostrar_particiones(Particiones) #muestra las particiones
     
     #titulo de la subventana
     titulo_particiones = ctk.CTkLabel(subventana_particiones, text="⌸  Particiones", font=("Segoe UI Variable Display Semib", 20))
@@ -143,4 +141,4 @@ def iniciar_interfaz():
     #este es para abrir la ventana (todo tiene que estar antess 
     ventana.mainloop()
     
-iniciar_interfaz()
+#iniciar_interfaz()
