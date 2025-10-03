@@ -4,26 +4,27 @@ import time #libreria para trabajar con tiempo
 from enum import Enum #libreria para trabajar con enumeraciones
 
 #Definicion de estructuras
+@dataclass
 
 #clase para los estados de los procesos
-class Estado(Enum):
+class Estado(Enum): 
     nuevo= 'Nuevo'
     listo= 'Listo'
     suspendido= 'Suspendido'
     ejecutandose = 'Ejecutandose' 
     terminado = 'Terminado'
 
-@dataclass
-class Proceso:#clase para los procesos
-    idproceso: str
-    tiempo_arr: int
-    tiempo_irr: int
-    tamaño: int
-    def __post_init__(self):
-        self.tiempo_res = self.tiempo_irr
-        self.tiempo_espera = 0
-        self.idPart = None
+#clase para los procesos
+class Proceso:
+    def __init__(self, idproceso, tiempo_arr, tiempo_irr, tamaño):
+        self.idproceso = idproceso
+        self.tiempo_arr = tiempo_arr   # tiempo de arrivo
+        self.tiempo_irr = tiempo_irr   # tiempo de irrupcion
+        self.tiempo_res = tiempo_irr   # tiempo restante
+        self.tiempo_espera = 0   # tiempo de espera
+        self.idPart = None           # partición asignada
         self._estado = Estado.nuevo
+        self.tamaño = tamaño 
 
     # Es para controlar estados que sean validos, como si solo pudiera tomar ciertos valores fijos, como si feura una constante 
     @property
