@@ -3,7 +3,8 @@ import tkinter #libreria para interfaz grafica
 from tkinter import filedialog #libreria para abrir archivos
 import lector_csv as lector #importa el modulo lector_csv.py
 import procesos as pro #importa el modulo procesos.py
-import simulador
+import memoria #importa el modulo memoria.py
+import simulador #importa el modulo simulador.py
 
 def iniciar_interfaz(Particiones):
     proc_nuevos = []
@@ -87,7 +88,8 @@ def iniciar_interfaz(Particiones):
 
     #boton para iniciar simulacion
     def boton_simular():
-        proc_cargado = simulador.simulador(proc_nuevos,Particiones)
+        cola_listos = memoria.best_fit(proc_nuevos,Particiones)
+        proc_cargado = simulador.simulador(cola_listos)
         mostrar_cpu(proc_cargado)
         mostrar_particiones(Particiones) #actualiza las particiones
         
