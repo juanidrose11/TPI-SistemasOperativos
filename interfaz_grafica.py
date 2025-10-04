@@ -3,7 +3,7 @@ import tkinter #libreria para interfaz grafica
 from tkinter import filedialog #libreria para abrir archivos
 import lector_csv as lector #importa el modulo lector_csv.py
 import procesos as pro #importa el modulo procesos.py
-import cpu
+import simulador
 
 def iniciar_interfaz(Particiones):
     proc_nuevos = []
@@ -87,11 +87,11 @@ def iniciar_interfaz(Particiones):
 
     #boton para iniciar simulacion
     def boton_simular():
-        proc_cargado = cpu.simulador(proc_nuevos,Particiones)
+        proc_cargado = simulador.simulador(proc_nuevos,Particiones)
         mostrar_cpu(proc_cargado)
         mostrar_particiones(Particiones) #actualiza las particiones
         
-    boton_simular = ctk.CTkButton(ventana, text="🚀 Simular", command=boton_simular,font=("Segoe UI Variable Display Semib", 16),width=200,height=50)
+    boton_simular = ctk.CTkButton(ventana, text="🚀 Iniciar Simulacion", command=boton_simular,font=("Segoe UI Variable Display Semib", 16),width=200,height=50)
     boton_simular.place(x=1000, y=20)
 
     #boton para abrir archivo
