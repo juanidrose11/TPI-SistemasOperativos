@@ -19,25 +19,26 @@ def iniciar_interfaz(Particiones):
     #cargar los procesos en la subventana
     def mostrar_procesos(listaProcesos):
         # limpia los widgets anteriores (excepto el título)
-        for widget in subventana_procesos.winfo_children():
-            if widget != titulo_procesos:
-              widget.destroy()
-        #agrega la primera fila que seria el titulo "ID,tamaño,etc"
-        fila = ctk.CTkLabel(
-            subventana_procesos,
-            text="ID | Tamaño | Arribo | Irrupcion | Estado",
-            font=("Segoe UI Variable Display Semib", 14),
-            anchor="w",
-            width=350
-            )
-        fila.place(x=10, y=50)
+        if listaProcesos:
+            for widget in subventana_procesos.winfo_children():
+                if widget != titulo_procesos:
+                    widget.destroy()
+            #agrega la primera fila que seria el titulo "ID,tamaño,etc"
+            fila = ctk.CTkLabel(
+                subventana_procesos,
+                text="ID | Tamaño | Arribo | Irrupcion | Estado",
+                font=("Segoe UI Variable Display Semib", 16),
+                anchor="w",
+                width=350
+                )
+            fila.place(x=10, y=50)
         # muestra cada proceso como un label, uno debajo del otro
         for i, proceso in enumerate(listaProcesos):
             texto = f"{proceso.idproceso} | {proceso.tamaño}K | {proceso.tiempoArribo} | {proceso.tiempoIrrupcion} | {proceso.estado}"
             fila = ctk.CTkLabel(
                 subventana_procesos,
                 text=texto,
-                font=("Segoe UI Variable Display Semib", 14),
+                font=("Segoe UI Variable Display Semib", 16),
                 anchor="w",
                 width=350
             )
@@ -92,6 +93,7 @@ def iniciar_interfaz(Particiones):
         proc_cargado = simulador.simulador(cola_listos)
         mostrar_cpu(proc_cargado)
         mostrar_particiones(Particiones) #actualiza las particiones
+        mostrar_procesos(proc_nuevos) #actualiza los procesos
         
     boton_simular = ctk.CTkButton(ventana, text="🚀 Iniciar Simulacion", command=boton_simular,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)
     boton_simular.place(x=400, y=20)
@@ -126,7 +128,7 @@ def iniciar_interfaz(Particiones):
     subventana_procesos.place(x=20, y=80)
     fila = ctk.CTkLabel(
                 subventana_procesos, 
-                text="No hay ningun proceso\nPuede cargarlo en el boton de arriba",
+                text="No hay ningun proceso\nPuede cargarlos en el boton de arriba",
                 font=("Segoe UI Variable Display Semib", 16), 
                 anchor="center",
                 width=320
