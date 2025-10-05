@@ -1,11 +1,12 @@
 #modulo para los procesos
+from entidad import Entidad #importa la clase entidad
 
 #estados de los procesos
 estadosdisponibles = ['Nuevo', 'Listo', 'Ejecucion', 'Suspendido', 'Terminado']
 
 #clase para los procesos
  
-class Proceso:
+class Proceso(Entidad):
     def __init__(self, idproceso, tiempoArribo, tiempoIrrupcion, tamaño, estado):
         self.idproceso = idproceso
         self.tamaño = tamaño
@@ -34,6 +35,5 @@ def cargar_procesos(filasProcesos):
         proceso = Proceso(idproceso, tiempoArribo, tiempoIrrupcion, tamaño, estado) #pone los datos en un objeto de tipo proceso
         listaProcesos.append(proceso) # guarda cada objeto proceso en una lista
     for i in range(len(listaProcesos)):
-        print(listaProcesos[i])
-        print(listaProcesos[i].idproceso, listaProcesos[i].tiempoArribo, listaProcesos[i].tiempoIrrupcion, listaProcesos[i].tamaño, listaProcesos[i].estado)
+        listaProcesos[i].mostrar_atributos()
     return listaProcesos

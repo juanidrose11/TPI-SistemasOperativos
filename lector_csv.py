@@ -1,5 +1,4 @@
 import csv #libreria para leer archivos de .csv
-import procesos
 
 #modulo para leer los archivos csv
 

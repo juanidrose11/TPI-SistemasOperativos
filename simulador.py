@@ -15,13 +15,14 @@ def simulador(cola_listos):
     def asignar_cpu(cola_listos,cpu_actual):
         cpu_actual = cola_listos[0] #se asigna el proceso al procesador
         cpu_actual.estado = "Ejecucion" #cambia su estado
+        cola_listos.remove(cola_listos[0]) #saca el proceso de la cola de listos
         return cpu_actual
-    print(cola_listos)
+    print("Antes: ",cola_listos)
     if cola_listos:#se fija si hay procesos en la lista
         if cpu is None:#cpu sin ningun proceso
             cpu = asignar_cpu(cola_listos,cpu)
         elif cola_listos[0].tiempoIrrupcion < cpu.tiempo_res :#si ya hay un proceso en cpu
             cpu = asignar_cpu(cola_listos,cpu)
         print(f'\n Se cambió el estado del proceso {cola_listos[0].idproceso} a Ejecucion')      
-    
+    print("Despues: ",cola_listos)
     return cpu

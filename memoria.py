@@ -1,4 +1,6 @@
+#modulo para la memoria
 from dataclasses import dataclass #libreria para trabajar con clases
+from entidad import Entidad #importa la clase entidad
 
 Particiones = [] #lista de particiones
 
@@ -6,10 +8,10 @@ Particiones = [] #lista de particiones
 @dataclass
 
 #clase para las particiones
-class Particion: 
+class Particion(Entidad):#es hijo de entidad para heredar el metodo de mostrar atributos 
     def __init__(self, par_id, tamaño,estado,id_proceso): #solamente lo que el objeto recibira como parametro
         self.par_id  = par_id  
-        self.tamaño =  int(tamaño) 
+        self.tamaño =  int(tamaño)
         self.id_proceso = id_proceso 
         self.frag_int= 0 #fragmentacion interna
         self.estado = estado #estado de la particion, si esta libre o ocupada
@@ -17,17 +19,17 @@ class Particion:
         return f"ID: {self.par_id} | Tamaño: {self.tamaño}K | Estado: {self.estado} | Proceso: {self.id_proceso} | Fragmentacion: {self.frag_int}"    
     
 def cargar_particiones():
-    memoria=[]
+    global Particiones
     P0= Particion('P0', 100, 'Ocupado','SO')
     P1= Particion('P1', 250, 'Libre',None)
     P2= Particion('P2', 150, 'Libre',None)    
     P3 = Particion('P3', 50, 'Libre',None)
-    memoria.append(P0)
-    memoria.append(P1)
-    memoria.append(P2)
-    memoria.append(P3)
-    global Particiones 
-    Particiones = memoria
+    Particiones.append(P0)
+    Particiones.append(P1)
+    Particiones.append(P2)
+    Particiones.append(P3)
+    for i in range(len(Particiones)):
+        Particiones[i].mostrar_atributos()
 
 #funcion para asignar procesos a las particiones de la memoria
 def best_fit(proc_nuevos, Particiones):
