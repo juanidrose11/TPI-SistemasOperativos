@@ -12,7 +12,7 @@ def iniciar_interfaz(Particiones):
     ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
     ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
     ventana = ctk.CTk() #color de fondo de la ventana
-    ventana.title("Simulador") #titulo de la ventana
+    ventana.title("Simulador del Equipo KernelCrew") #titulo de la ventana
     ventana.geometry("1024x680") #tamaño de la ventana cuando no esta en zoom
     ventana.after(1, lambda: ventana.state('zoomed')) #espera y luego pone en pantalla grande
 
@@ -52,9 +52,10 @@ def iniciar_interfaz(Particiones):
                 widget.destroy()
         # agrega cada particion como un label
         for i, particion in enumerate(particiones):
+            texto = f"ID: {particion.par_id} | Tamaño: {particion.tamaño}K | Estado: {particion.estado} | Proceso cargado: {particion.id_proceso}"
             fila = ctk.CTkLabel(
                 subventana_particiones, 
-                text=particion,
+                text=texto,
                 font=("Segoe UI Variable Display Semib", 18), 
                 anchor="w",
                 width=320
@@ -128,7 +129,7 @@ def iniciar_interfaz(Particiones):
     subventana_procesos.place(x=20, y=80)
     fila = ctk.CTkLabel(
                 subventana_procesos, 
-                text="No hay ningun proceso\nPuede cargarlos en el boton de arriba",
+                text="No hay ningun proceso\nPuede cargarlos en el boton:\n'Abrir archivo CSV'",
                 font=("Segoe UI Variable Display Semib", 16), 
                 anchor="center",
                 width=320
