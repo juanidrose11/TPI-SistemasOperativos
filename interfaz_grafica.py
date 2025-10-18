@@ -99,6 +99,7 @@ def iniciar_interfaz(Particiones):
     boton_simular = ctk.CTkButton(ventana, text="🚀 Iniciar Simulacion", command=boton_simular,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)
     boton_simular.place(x=400, y=20)
 
+
     #boton para abrir archivo
     def boton_abrir():
         rutaArchivo = filedialog.askopenfilename(title="abrir archivo", filetypes=[("Archivos CSV", "*.csv")]) #title es para el titulo de la ventana, filetypes es para filtrar los tipos de archivos
@@ -114,15 +115,21 @@ def iniciar_interfaz(Particiones):
     
     #boton para pausar la simulacion
     def boton_pausar():
-        return "pausaste wachin"
-    boton_pausar = ctk.CTkButton(ventana, text="✋ Pausar Simulacion",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)
+        return print("pausaste")
+    boton_pausar = ctk.CTkButton(ventana, text="⏸️ Pausar Simulacion",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_pausar.place(x=720, y=20)
+    
+    #boton para reanudar la simulacion
+    def boton_pausar():
+        return print("reanudaste")
+    boton_pausar = ctk.CTkButton(ventana, text="▶️ Reanudar Simulacion",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
+    boton_pausar.place(x=928, y=20)
     
     #boton para reiniciar todo
     def boton_reiniciar():
-        return "reiniciaste wachito"
-    boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)
-    boton_reiniciar.place(x=1150, y=20)
+        return print("reiniciaste")
+    boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
+    boton_reiniciar.place(x=1160, y=20)
     
     #subventana para mostrar los procesos
     subventana_procesos = ctk.CTkFrame(ventana, width=360, height=380, corner_radius=10) #subventana para mostrar los procesos
