@@ -1,9 +1,6 @@
-from dataclasses import dataclass #libreria para trabajar con clases
 from entidad import Entidad 
-Particiones = [] #lista de particiones
 
-#Definicion de estructuras 
-@dataclass
+Particiones = [] #lista de particiones
 
 #clase para las particiones
 class Particion(Entidad): 
@@ -13,9 +10,8 @@ class Particion(Entidad):
         self.id_proceso = id_proceso 
         self.frag_int= 0 #fragmentacion interna
         self.estado = estado #estado de la particion, si esta libre o ocupada
-    
 
-    
+#funcion para crear y cargar las particiones
 def cargar_particiones():
     memoria=[]
     P0= Particion('P0', 100, 'Ocupado','SO')
@@ -26,7 +22,7 @@ def cargar_particiones():
     memoria.append(P1)
     memoria.append(P2)
     memoria.append(P3)
-    global Particiones 
+    global Particiones #esto es para usar la variable global
     Particiones = memoria
 
 #funcion para asignar procesos a las particiones de la memoria

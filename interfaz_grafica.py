@@ -120,15 +120,15 @@ def iniciar_interfaz(Particiones):
     boton_pausar.place(x=720, y=20)
     
     #boton para reanudar la simulacion
-    def boton_pausar():
+    def boton_reanudar():
         return print("reanudaste")
-    boton_pausar = ctk.CTkButton(ventana, text="▶️ Reanudar Simulacion",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
+    boton_pausar = ctk.CTkButton(ventana, text="▶️ Reanudar Simulacion",command=boton_reanudar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_pausar.place(x=928, y=20)
     
     #boton para reiniciar todo
     def boton_reiniciar():
         return print("reiniciaste")
-    boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
+    boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_reiniciar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_reiniciar.place(x=1160, y=20)
     
     #subventana para mostrar los procesos

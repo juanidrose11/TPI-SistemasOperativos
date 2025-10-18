@@ -14,14 +14,13 @@ class Proceso(Entidad):
         self.tiempoIrrupcion = tiempoIrrupcion   # tiempo de irrupcion
         self.tiempo_res = tiempoIrrupcion   # tiempo restante
         self.tiempo_espera = 0   # tiempo de espera
-        self.idPart = None  # partición asignada     
-        self.estado = None # estado del proceso
+        self.idPart = None  # partición asignada
       
         if estado in estadosdisponibles:
             self.estado = estado
         else:
-            print(f"Estado inválido: {estado}. Se asigna None. al proceso {self.idproceso}")
-            self.estado = None
+            print(f"Estado inválido: {estado}. Se asigna 'Nuevo' al proceso {self.idproceso}")
+            self.estado = "Nuevo"
 
 #funcioj para cargar procesos nuevos desde el archivo CSV
 def cargar_procesos(filasProcesos):
