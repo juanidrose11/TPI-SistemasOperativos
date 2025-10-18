@@ -33,6 +33,10 @@ def cargar_procesos(filasProcesos):
         estado = 'Nuevo'
         proceso = Proceso(idproceso, tiempoArribo, tiempoIrrupcion, tamaño, estado) #pone los datos en un objeto de tipo proceso
         listaProcesos.append(proceso) # guarda cada objeto proceso en una lista
+    #para ordenar los procesos por tiempo de arrivo y su id
+    listaProcesos.sort(key=lambda proceso: (proceso.tiempoArribo, proceso.idproceso))
+    
+    #mostrar procesos
     for i in range(len(listaProcesos)):
         listaProcesos[i].mostrar_atributos()
     return listaProcesos
