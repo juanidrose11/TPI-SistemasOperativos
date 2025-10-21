@@ -16,34 +16,61 @@ def iniciar_interfaz(Particiones):
     ventana.geometry("1024x680") #tamaño de la ventana cuando no esta en zoom
     ventana.after(1, lambda: ventana.state('zoomed')) #espera y luego pone en pantalla grande
 
-    #cargar los procesos en la subventana
     def mostrar_procesos(listaProcesos):
-        # limpia los widgets anteriores (excepto el título)
+    #limpiar los widgets de datos anteriores menos  el título
         if listaProcesos:
             for widget in subventana_procesos.winfo_children():
-                if widget != titulo_procesos:
+                # esta condición ya asegura que el widget del título no se destruya
+                if widget != titulo_procesos: 
                     widget.destroy()
-            #agrega la primera fila que seria el titulo "ID,tamaño,etc"
-            fila = ctk.CTkLabel(
-                subventana_procesos,
-                text="ID | Tamaño | Arribo | Irrupcion | Estado",
-                font=("Segoe UI Variable Display Semib", 16),
-                anchor="w",
-                width=350
+                               
+            # config de las columnas para la tabla de procesos
+            subventana_procesos.grid_columnconfigure((0, 1, 2, 3, 4), weight=1)
+            #titulos de los datos 
+            encabezados = ["ID", "Tamaño", "Arribo", "Irrupcion", "Estado"]
+            
+            # aca agrego el encabezado
+            for col, texto_encabezados in enumerate(encabezados):
+                encabezados_label = ctk.CTkLabel(
+                    subventana_procesos,
+                    text=texto_encabezados,
+                    font=("Segoe UI Variable Display Semib", 18, "bold"),
+                    anchor="center"
                 )
-            fila.place(x=10, y=50)
-        # muestra cada proceso como un label, uno debajo del otro
-        for i, proceso in enumerate(listaProcesos):
-            texto = f"{proceso.idproceso} | {proceso.tamaño}K | {proceso.tiempoArribo} | {proceso.tiempoIrrupcion} | {proceso.estado}"
-            fila = ctk.CTkLabel(
-                subventana_procesos,
-                text=texto,
-                font=("Segoe UI Variable Display Semib", 16),
-                anchor="w",
-                width=350
-            )
-            fila.place(x=10, y=80 + i*30)  # espaciado vertical
+                # fila 0 para los encabezados
+                encabezados_label.grid(row=0, column=col, padx=5, pady=(45, 5), sticky="nsew") 
 
+            #mostrar cada proceso en su propia fila (a partir de la fila 1)
+            for i, proceso in enumerate(listaProcesos):
+                row_index = i + 1   
+                datos_proceso = [
+                    proceso.idproceso,
+                    f"{proceso.tamaño}K",
+                    proceso.tiempoArribo,
+                    proceso.tiempoIrrupcion,
+                    proceso.estado
+                ]              
+                # se crea una etiqueta para cada dato en su columna respectivamente
+                for col, dato in enumerate(datos_proceso):
+                    datos_label = ctk.CTkLabel(
+                        subventana_procesos,
+                        text=str(dato),
+                        font=("Segoe UI Variable Display Semib", 18),
+                        anchor="center" 
+                    )
+                    datos_label.grid(row=row_index, column=col, padx=5, pady=1, sticky="nsew")
+        elif not listaProcesos: #si no hay procesos
+            # mensaje inicial
+            mensaje_inicial_procesos = ctk.CTkLabel(
+                subventana_procesos, 
+                text="No hay ningun proceso\nPuede cargarlos en el boton:\n'Abrir archivo CSV'",
+                font=("Segoe UI Variable Display Semib", 18), 
+                anchor="center",
+                width=320
+            )
+            # centrar el mensaje
+            mensaje_inicial_procesos.place(x=20, y=100)      
+                
     #cargar particiones en su subventana
     def mostrar_particiones(particiones):
         # elimina particiones anteriores
@@ -82,7 +109,7 @@ def iniciar_interfaz(Particiones):
             fila = ctk.CTkLabel(
                 subventana_cpu, 
                 text="CPU Libre\nNo hay ningun proceso ejecutandose",
-                font=("Segoe UI Variable Display Semib", 16), 
+                font=("Segoe UI Variable Display Semib", 18), 
                 anchor="w",
                 width=320
             )
@@ -131,18 +158,23 @@ def iniciar_interfaz(Particiones):
     boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_reiniciar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_reiniciar.place(x=1160, y=20)
     
-    #subventana para mostrar los procesos
-    subventana_procesos = ctk.CTkFrame(ventana, width=360, height=380, corner_radius=10) #subventana para mostrar los procesos
+    # subventana para mostrar los procesos
+    subventana_procesos = ctk.CTkFrame(ventana, width=360, height=380, corner_radius=10) 
     subventana_procesos.place(x=20, y=80)
-    fila = ctk.CTkLabel(
-                subventana_procesos, 
-                text="No hay ningun proceso\nPuede cargarlos en el boton:\n'Abrir archivo CSV'",
-                font=("Segoe UI Variable Display Semib", 16), 
-                anchor="center",
-                width=320
-            )
-    fila.place(x=10, y=50)
-    #titulo de la subventana
+    # esto fuerza a mantener su width=360 y height=380.
+    subventana_procesos.grid_propagate(False) 
+    # mensaje inicial
+    mensaje_inicial_procesos = ctk.CTkLabel(
+        subventana_procesos, 
+        text="No hay ningun proceso\nPuede cargarlos en el boton:\n'Abrir archivo CSV'",
+        font=("Segoe UI Variable Display Semib", 18), 
+        anchor="center",
+        width=320
+    )
+    # centrar el mensaje
+    mensaje_inicial_procesos.place(x=20, y=100) 
+
+    # titulo de la subventana (Esta es la variable que se excluye de la limpieza)
     titulo_procesos = ctk.CTkLabel(subventana_procesos, text="📟  Procesos", font=("Segoe UI Variable Display Semib", 20))
     titulo_procesos.place(x=10, y=10)
 
