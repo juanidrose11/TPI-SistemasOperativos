@@ -1,9 +1,10 @@
 #modulo de simulador
 
+tiempo = 0#Tiempo de simulacion
+
 #simulador para la cpu
 def simulador(cola_listos):
     cpu= None #Proceso actualmente en CPU
-    tiempoS = 0 #Tiempo de simulacion
     mult_prog= 5 
     cola_terminados= []
     #------------------Simulacion--------------------

@@ -6,6 +6,7 @@ import procesos as pro #importa el modulo procesos.py
 import memoria #importa el modulo memoria.py
 import simulador #importa el modulo simulador.py
 
+#funcion para la interfaz
 def iniciar_interfaz(Particiones):
     proc_nuevos = []
     #configuracion de la ventana principal
@@ -25,7 +26,7 @@ def iniciar_interfaz(Particiones):
                     widget.destroy()
                                
             # config de las columnas para la tabla de procesos
-            subventana_procesos.grid_columnconfigure((0, 1, 2, 3, 4), weight=1)
+            subventana_procesos.grid_columnconfigure((0, 1, 2, 3, 4), weight=1) # 5 columnas
             #titulos de los datos 
             encabezados = ["ID", "Tamaño", "Arribo", "Irrupcion", "Estado"]
             
@@ -77,17 +78,38 @@ def iniciar_interfaz(Particiones):
         for widget in subventana_particiones.winfo_children():
             if widget != titulo_particiones:
                 widget.destroy()
-        # agrega cada particion como un label
-        for i, particion in enumerate(particiones):
-            texto = f"ID: {particion.par_id} | Tamaño: {particion.tamaño}K | Estado: {particion.estado} | Proceso cargado: {particion.id_proceso}"
-            fila = ctk.CTkLabel(
-                subventana_particiones, 
-                text=texto,
-                font=("Segoe UI Variable Display Semib", 18), 
-                anchor="w",
-                width=320
+        # config de las columnas para la tabla de particiones
+        subventana_particiones.grid_columnconfigure((0, 1, 2, 3), weight=3) #4 columnas
+        #titulos de los datos 
+        encabezados = ["ID", "Tamaño", "Estado", "Proceso cargado"]
+        # aca agrego el encabezado
+        for col, texto_encabezados in enumerate(encabezados):
+            encabezados_label = ctk.CTkLabel(
+                subventana_particiones,
+                text=texto_encabezados,
+                font=("Segoe UI Variable Display Semib", 18, "bold"),
+                anchor="center"
             )
-            fila.place(x=10, y=50 + i*30)
+            # fila 0 para los encabezados
+            encabezados_label.grid(row=0, column=col, padx=5, pady=(40, 5), sticky="nsew")
+        #mostrar cada proceso en su propia fila (a partir de la fila 1)
+        for i, particion in enumerate(particiones):
+            row_index = i + 1
+            datos_particion = [
+                particion.par_id,
+                f"{particion.tamaño}K",
+                particion.estado,
+                particion.id_proceso
+            ]
+            # se crea una etiqueta para cada dato en su columna respectivamente
+            for col, dato in enumerate(datos_particion):
+                datos_label = ctk.CTkLabel(
+                    subventana_particiones,
+                    text=str(dato),
+                    font=("Segoe UI Variable Display Semib", 18),
+                    anchor="center" 
+                )
+                datos_label.grid(row=row_index, column=col, padx=5, pady=1, sticky="nsew")
             
     #cargar proceso en la subventana de cpu
     def mostrar_cpu(proceso_cpu):
@@ -105,15 +127,29 @@ def iniciar_interfaz(Particiones):
                 justify="left"
             )
             fila.place(x=10, y=50)
-        else:
+        elif not proceso_cpu:
             fila = ctk.CTkLabel(
                 subventana_cpu, 
                 text="CPU Libre\nNo hay ningun proceso ejecutandose",
-                font=("Segoe UI Variable Display Semib", 18), 
+                font=("Segoe UI Variable Display Semib", 16), 
                 anchor="w",
                 width=320
             )
             fila.place(x=10, y=50)
+
+    #ventana de simulacion
+    def mostrar_simulacion():
+        for widget in subventana_simulacion.winfo_children():
+            if widget != titulo_simulacion:
+                widget.destroy()
+        tiempo_simulacion = ctk.CTkLabel(
+            subventana_simulacion,
+            text = simulador.tiempo,
+            font = ("Segoe UI Variable Display Semib", 16),
+            anchor="w",
+            width=320
+        )
+        tiempo_simulacion.place(x=10, y=50)
 
     #boton para iniciar simulacion
     def boton_simular():
@@ -122,6 +158,7 @@ def iniciar_interfaz(Particiones):
         mostrar_cpu(proc_cargado)
         mostrar_particiones(Particiones) #actualiza las particiones
         mostrar_procesos(proc_nuevos) #actualiza los procesos
+        mostrar_simulacion()
         
     boton_simular = ctk.CTkButton(ventana, text="🚀 Iniciar Simulacion", command=boton_simular,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)
     boton_simular.place(x=400, y=20)
@@ -161,7 +198,7 @@ def iniciar_interfaz(Particiones):
     # subventana para mostrar los procesos
     subventana_procesos = ctk.CTkFrame(ventana, width=360, height=380, corner_radius=10) 
     subventana_procesos.place(x=20, y=80)
-    # esto fuerza a mantener su width=360 y height=380.
+    # esto fuerza a mantener su width=360 y height=380
     subventana_procesos.grid_propagate(False) 
     # mensaje inicial
     mensaje_inicial_procesos = ctk.CTkLabel(
@@ -174,13 +211,15 @@ def iniciar_interfaz(Particiones):
     # centrar el mensaje
     mensaje_inicial_procesos.place(x=20, y=100) 
 
-    # titulo de la subventana (Esta es la variable que se excluye de la limpieza)
+    # titulo de la subventana
     titulo_procesos = ctk.CTkLabel(subventana_procesos, text="📟  Procesos", font=("Segoe UI Variable Display Semib", 20))
     titulo_procesos.place(x=10, y=10)
 
     #subventana para mostrar las particiones
     subventana_particiones = ctk.CTkFrame(ventana, width=680, height=200, corner_radius=10) #subventana para mostrar las particiones
     subventana_particiones.place(x=20, y=480)
+    # esto fuerza a mantener su width y height
+    subventana_particiones.grid_propagate(False) 
     mostrar_particiones(Particiones) #muestra las particiones
     #titulo de la subventana
     titulo_particiones = ctk.CTkLabel(subventana_particiones, text="⌸  Particiones", font=("Segoe UI Variable Display Semib", 20))
