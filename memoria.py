@@ -2,6 +2,7 @@ from entidad import Entidad
 import procesos 
 Particiones = [] #lista de particiones
 cola_listos = []
+cola_suspendidos = []
 #clase para las particiones
 class Particion(Entidad): 
     def __init__(self, par_id, tamaño,estado,id_proceso): #solamente lo que el objeto recibira como parametro
@@ -30,7 +31,13 @@ def cargar_particiones():
     global Particiones #esto es para usar la variable global
     Particiones = memoria
     
-    
+def liberar_particion(idproceso):
+    for par in Particiones:
+        if par.id_proceso == idproceso:
+            par.id_proceso = None
+            par.frag_int = 0
+            par.estado = 'Libre'
+            print("Se liberó la particion: ",par.par_id)
 
 #funcion para asignar procesos a las particiones de la memoria
 def best_fit(proc_nuevo):
@@ -39,8 +46,10 @@ def best_fit(proc_nuevo):
     #algoritmo best fit - memoria
     resg_fi = float('inf')
     mejorParticion = None 
-
-    for part in Particiones:  
+    proceso_cargado = False
+    for part in Particiones:
+        if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
+            break 
         if part.estado != 'Libre':
             continue
 
@@ -52,15 +61,13 @@ def best_fit(proc_nuevo):
             cola_listos.append(proc_nuevo) #añade el proceso a la cola de listos
             print(f'\n Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
             print(f'\n Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
-            mejorParticion = None 
+            mejorParticion = None
+            proceso_cargado = True
             break  # solo rompe el bucle de particiones
         else: 
             if (part.tamaño > proc_nuevo.tamaño) and ((part.tamaño - proc_nuevo.tamaño) < resg_fi): 
                 resg_fi = part.tamaño - proc_nuevo.tamaño 
                 mejorParticion = part 
-                
-        if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
-            break
 
     if mejorParticion is not None: 
         mejorParticion.id_proceso = proc_nuevo.idproceso
@@ -71,5 +78,14 @@ def best_fit(proc_nuevo):
         cola_listos.append(proc_nuevo) #añade el proceso a la cola de listos
         print(f'\n Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
         print(f'\n Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
-            
+        proceso_cargado = True
+    
+    if proceso_cargado and proc_nuevo in cola_suspendidos:
+        cola_suspendidos.remove(cola_suspendidos[0])
+        
+    if not proceso_cargado:
+        if not proc_nuevo in cola_suspendidos:
+            cola_suspendidos.append(proc_nuevo)
+        
+          
         

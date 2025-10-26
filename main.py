@@ -13,7 +13,7 @@ def asignar_cpu(cola_listos, cpu_actual):
         cpu_actual = cola_listos[0] #se asigna el proceso al procesador
         cpu_actual.estado = "Ejecucion" #cambia su estado
         cola_listos.remove(cola_listos[0]) #saca el proceso de la cola de listos
-        print(f'\n Se cambió el estado del proceso {cpu_actual.idproceso} a Ejecucion')
+        print(f'\nSe cambió el estado del proceso {cpu_actual.idproceso} a Ejecucion')
     return cpu_actual
     
 #simulador para la cpu
@@ -26,42 +26,42 @@ def simulador():
     tiempo_simulacion = 0
     i=0
     #------------------Simulacion--------------------#
-    while (len(cola_terminados) != (len(procesos.listaProcesos)-1)) :
+    while (len(cola_terminados) != len(procesos.listaProcesos)) :
         print ("Tiempo de simulacion actual: ", tiempo_simulacion," segundos")
         #memoria
-        while i < len(procesos.listaProcesos) and tiempo_simulacion == procesos.listaProcesos[i].tiempoArribo:
+        while i < len(procesos.listaProcesos) and procesos.listaProcesos[i].tiempoArribo <= tiempo_simulacion:
             #asigna el proceso a una particion   
             memoria.best_fit(procesos.listaProcesos[i])
-            i= i+1
+            i += 1
         #cpu
         if memoria.cola_listos and memoria.cola_listos[0].tiempoArribo <= tiempo_simulacion:#se fija si hay procesos en la lista y que coincida el tiempo
             if cpu is None:#cpu sin ningun proceso
                 cpu = asignar_cpu(memoria.cola_listos, cpu) #pone el nuevo proceso en la cpu  
             elif memoria.cola_listos[0].tiempoIrrupcion < cpu.tiempo_res :
-                print(f'Se actualizo el estado del proceso {cpu.idproceso}: "{cpu.estado}" a Listo')
-                cpu.estado = 'Listo' 
-                
-                proceso_expropiado = cpu # 1. Guarda P1 (el que está en CPU)
-                
-                # 2. Asigna P2 (el de la cola) a la CPU.
-                #    (asignar_cpu saca P2 de la cola)
+                cpu.estado = 'Listo'
+                print(f'Se actualizo el estado del proceso {cpu.idproceso}: "{cpu.estado}')
+                proceso_expropiado = cpu
                 cpu = asignar_cpu(memoria.cola_listos, cpu) 
-                
-                # 3. Devuelve P1 (el expropiado) a la cola
                 memoria.cola_listos.append(proceso_expropiado)
+                
         #manejo del tiempo
        
         if cpu is not None:
             if cpu.tiempo_res <= 0:
                 cola_terminados.append(cpu)
-                cpu.estado= 'Terminado'
+                cpu.estado = 'Terminado'
+                memoria.liberar_particion(cpu.idproceso)
                 print(f'Se actualizo el estado de {cpu.idproceso} a {cpu.estado}')
                 cpu = None
-            else: cpu.tiempo_res = cpu.tiempo_res - 1
-        tiempo_simulacion = tiempo_simulacion + 1
-        time.sleep(1) # un segundo 
+            else: 
+                cpu.tiempo_res -= 1
+        tiempo_simulacion += 1
+        time.sleep(1) # un segundo
+        
+        if memoria.cola_suspendidos:
+            for proceso_suspendido in memoria.cola_suspendidos:
+                memoria.best_fit(proceso_suspendido)
    
-    print("Despues: ", memoria.cola_listos)
 #interfaz_grafica.iniciar_interfaz(memoria.Particiones) #inicia la interfaz grafica
 
 

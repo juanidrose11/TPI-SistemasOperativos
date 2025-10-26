@@ -24,6 +24,9 @@ class Proceso(Entidad):
             print(f"Estado inválido: {estado}. Se asigna 'Nuevo' al proceso {self.idproceso}")
             self.estado = "Nuevo"
 
+def ordenar_procesos(listaProcesos):
+    listaProcesos.sort(key=lambda proceso: (proceso.tiempoArribo, proceso.idproceso))
+
 #funcioj para cargar procesos nuevos desde el archivo CSV
 def cargar_procesos(filasProcesos):
     global listaProcesos
@@ -36,7 +39,7 @@ def cargar_procesos(filasProcesos):
         proceso = Proceso(idproceso, tiempoArribo, tiempoIrrupcion, tamaño, estado) #pone los datos en un objeto de tipo proceso
         listaProcesos.append(proceso) # guarda cada objeto proceso en una lista
     #para ordenar los procesos por tiempo de arrivo y su id
-    listaProcesos.sort(key=lambda proceso: (proceso.tiempoArribo, proceso.idproceso))
+    ordenar_procesos(listaProcesos)
     
     #Informacion de lectura de csv
 
