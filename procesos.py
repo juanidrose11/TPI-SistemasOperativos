@@ -4,6 +4,8 @@ from entidad import Entidad #importa la clase entidad
 #estados de los procesos
 estadosdisponibles = ['Nuevo', 'Listo', 'Ejecucion', 'Suspendido', 'Terminado']
 
+listaProcesos = []
+
 #clase para los procesos
  
 class Proceso(Entidad):
@@ -24,7 +26,7 @@ class Proceso(Entidad):
 
 #funcioj para cargar procesos nuevos desde el archivo CSV
 def cargar_procesos(filasProcesos):
-    listaProcesos= [] 
+    global listaProcesos
     for i in range(1, len(filasProcesos)): #comenzar en 1 para evitar la fila de encabezado 
         idproceso = filasProcesos[i][0] #la i es la fila y el segundo numero es la columna
         tamaño = int(filasProcesos[i][1])
@@ -36,7 +38,9 @@ def cargar_procesos(filasProcesos):
     #para ordenar los procesos por tiempo de arrivo y su id
     listaProcesos.sort(key=lambda proceso: (proceso.tiempoArribo, proceso.idproceso))
     
-    #mostrar procesos
+    #Informacion de lectura de csv
+
+    print('Se ha realizado la lectura de procesos.csv')
     for i in range(len(listaProcesos)):
         listaProcesos[i].mostrar_atributos()
-    return listaProcesos
+    

@@ -1,7 +1,7 @@
 from entidad import Entidad 
-
+import procesos 
 Particiones = [] #lista de particiones
-
+cola_listos = []
 #clase para las particiones
 class Particion(Entidad): 
     def __init__(self, par_id, tamaño,estado,id_proceso): #solamente lo que el objeto recibira como parametro
@@ -22,46 +22,54 @@ def cargar_particiones():
     memoria.append(P1)
     memoria.append(P2)
     memoria.append(P3)
+    #Informacion de seteo 
+    print("Se han seteado las particiones")
+    for fila in memoria: 
+        fila.mostrar_atributos() 
+
     global Particiones #esto es para usar la variable global
     Particiones = memoria
+    
+    
 
 #funcion para asignar procesos a las particiones de la memoria
-def best_fit(proc_nuevos, Particiones):
-    cola_listos= []
+def best_fit(proc_nuevo):
+    global Particiones
+    global cola_listos
     #algoritmo best fit - memoria
-    for proc in proc_nuevos: 
-        resg_fi = float('inf')
-        mejorParticion = None 
+    resg_fi = float('inf')
+    mejorParticion = None 
 
-        for part in Particiones:  
-            if part.estado != 'Libre':
-                continue
+    for part in Particiones:  
+        if part.estado != 'Libre':
+            continue
 
-            if part.tamaño == proc.tamaño: 
-                part.id_proceso = proc.idproceso 
-                part.estado = 'Ocupado' 
-                proc.idPart = part.par_id 
-                proc.estado = 'Listo'
-                cola_listos.append(proc) #añade el proceso a la cola de listos
-                print(f'\n Se cargó el proceso {proc.idproceso} en la partición {proc.idPart}')
-                print(f'\n Se cambió el estado del proceso {proc.idproceso} a Listo')
-                mejorParticion = None 
-                break  # solo rompe el bucle de particiones, no el de procesos
-            else: 
-                if (part.tamaño > proc.tamaño) and ((part.tamaño - proc.tamaño) < resg_fi): 
-                    resg_fi = part.tamaño - proc.tamaño 
-                    mejorParticion = part 
-
-        if mejorParticion is not None: 
-            mejorParticion.id_proceso = proc.idproceso
-            mejorParticion.frag_int = resg_fi 
-            mejorParticion.estado = 'Ocupado'
-            proc.estado = 'Listo'
-            proc.idPart = mejorParticion.par_id
-            cola_listos.append(proc) #añade el proceso a la cola de listos
-            print(f'\n Se cargó el proceso {proc.idproceso} en la partición {proc.idPart}')
-            print(f'\n Se cambió el estado del proceso {proc.idproceso} a Listo')
-            
+        if part.tamaño == proc_nuevo.tamaño: 
+            part.id_proceso = proc_nuevo.idproceso 
+            part.estado = 'Ocupado' 
+            proc_nuevo.idPart = part.par_id 
+            proc_nuevo.estado = 'Listo'
+            cola_listos.append(proc_nuevo) #añade el proceso a la cola de listos
+            print(f'\n Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
+            print(f'\n Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
+            mejorParticion = None 
+            break  # solo rompe el bucle de particiones
+        else: 
+            if (part.tamaño > proc_nuevo.tamaño) and ((part.tamaño - proc_nuevo.tamaño) < resg_fi): 
+                resg_fi = part.tamaño - proc_nuevo.tamaño 
+                mejorParticion = part 
+                
         if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
-            break #para salir del bucle si ya estan ocupadas todas las particiones
-    return cola_listos
+            break
+
+    if mejorParticion is not None: 
+        mejorParticion.id_proceso = proc_nuevo.idproceso
+        mejorParticion.frag_int = resg_fi 
+        mejorParticion.estado = 'Ocupado'
+        proc_nuevo.estado = 'Listo'
+        proc_nuevo.idPart = mejorParticion.par_id
+        cola_listos.append(proc_nuevo) #añade el proceso a la cola de listos
+        print(f'\n Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
+        print(f'\n Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
+            
+        

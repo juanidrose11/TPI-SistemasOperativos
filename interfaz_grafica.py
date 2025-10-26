@@ -153,9 +153,9 @@ def iniciar_interfaz(Particiones):
 
     #boton para iniciar simulacion
     def boton_simular():
-        cola_listos = memoria.best_fit(proc_nuevos,Particiones)
-        proc_cargado = simulador.simulador(cola_listos)
-        mostrar_cpu(proc_cargado)
+        #cola_listos = memoria.best_fit(proc_nuevos,Particiones)
+        #proc_cargado = simulador.simulador(cola_listos)
+        #mostrar_cpu(proc_cargado)
         mostrar_particiones(Particiones) #actualiza las particiones
         mostrar_procesos(proc_nuevos) #actualiza los procesos
         mostrar_simulacion()
