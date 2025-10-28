@@ -27,6 +27,7 @@ def simulador():
     i=0
     #------------------Simulacion--------------------#
     while (len(cola_terminados) != len(procesos.listaProcesos)) :
+        #tiempo    
         print ("Tiempo de simulacion actual: ", tiempo_simulacion," segundos")
         #memoria
         while i < len(procesos.listaProcesos) and procesos.listaProcesos[i].tiempoArribo <= tiempo_simulacion:
@@ -48,8 +49,9 @@ def simulador():
        
         if cpu is not None:
             if cpu.tiempo_res <= 0:
-                cola_terminados.append(cpu)
                 cpu.estado = 'Terminado'
+                cola_terminados.append(cpu)
+                print ("Terminados: \n", len(cola_terminados))
                 memoria.liberar_particion(cpu.idproceso)
                 print(f'Se actualizo el estado de {cpu.idproceso} a {cpu.estado}')
                 cpu = None
@@ -61,9 +63,11 @@ def simulador():
         if memoria.cola_suspendidos:
             for proceso_suspendido in memoria.cola_suspendidos:
                 memoria.best_fit(proceso_suspendido)
-   
+    #informe final
+    if (len(cola_terminados) == len(procesos.listaProcesos)):
+        print("Carga de trabajo terminada. Procesos ejecutados: \n",len(cola_terminados),"\n",cola_terminados)
+    
 #interfaz_grafica.iniciar_interfaz(memoria.Particiones) #inicia la interfaz grafica
-
 
 #INICIO DEL PROGRAMA#
 filas_procesos = lector_csv.lector_csv("procesos.csv")
