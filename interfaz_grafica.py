@@ -243,7 +243,7 @@ def iniciar_interfaz(Particiones):
     #subventana de simulacion
     subventana_simulacion = ctk.CTkFrame(ventana, width=630, height=600,corner_radius=10)
     subventana_simulacion.place(x=720,y=80)
-    titulo_simulacion = ctk.CTkLabel(subventana_simulacion,text="📈 Simulacion", font=("Segoe UI Variable Display Semib", 20))
+    titulo_simulacion = ctk.CTkLabel(subventana_simulacion,text="📈 Estadisticas", font=("Segoe UI Variable Display Semib", 20))
     titulo_simulacion.place(x=10,y=10)
     
     #este es para abrir la ventana (todo tiene que estar antess 

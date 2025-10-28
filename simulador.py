@@ -43,6 +43,7 @@ def paso_simulador():
     #condicion de fin, si todos los procesos terminaron
     if len(cola_terminados) == len(procesos.listaProcesos):
         print("Carga de trabajo terminada. Procesos ejecutados: \n", len(cola_terminados))
+        print("\nTiempo total de la simulacion: ",tiempo_simulacion,"segundos" )
         return
     
     #tiempo de la simulacion
@@ -90,5 +91,5 @@ def paso_simulador():
     func_procesos(procesos.listaProcesos)
     
     #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
-    if len(cola_terminados) < len(procesos.listaProcesos):
+    if len(cola_terminados) <= len(procesos.listaProcesos):
         referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
