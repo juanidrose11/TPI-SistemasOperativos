@@ -1,14 +1,11 @@
 import customtkinter as ctk #libreria para interfaz grafica custom
-import tkinter #libreria para interfaz grafica
 from tkinter import filedialog #libreria para abrir archivos
 import lector_csv as lector #importa el modulo lector_csv.py
 import procesos as pro #importa el modulo procesos.py
-import memoria #importa el modulo memoria.py
-import simulador #importa el modulo simulador.py
+import simulador as s #importa el modulo simulador.py
 
 #funcion para la interfaz
 def iniciar_interfaz(Particiones):
-    proc_nuevos = []
     #configuracion de la ventana principal
     ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
     ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
@@ -144,35 +141,38 @@ def iniciar_interfaz(Particiones):
                 widget.destroy()
         tiempo_simulacion = ctk.CTkLabel(
             subventana_simulacion,
-            text = simulador.tiempo,
+            text = s.tiempo,
             font = ("Segoe UI Variable Display Semib", 16),
             anchor="w",
             width=320
         )
         tiempo_simulacion.place(x=10, y=50)
 
-    #boton para iniciar simulacion
+    #boton para iniciar la simulacion
     def boton_simular():
-        #cola_listos = memoria.best_fit(proc_nuevos,Particiones)
-        #proc_cargado = simulador.simulador(cola_listos)
-        #mostrar_cpu(proc_cargado)
-        mostrar_particiones(Particiones) #actualiza las particiones
-        mostrar_procesos(proc_nuevos) #actualiza los procesos
-        mostrar_simulacion()
-        
+        # Antes de iniciar, asegúrate de que haya procesos cargados
+        if not pro.listaProcesos:
+            print("Error: No hay procesos cargados para simular.")
+            return
+
+        # Llama a la función de inicio de la simulación, pasándole la ventana y las funciones de actualización
+        s.simulador(
+            ventana, 
+            mostrar_cpu, 
+            mostrar_particiones, 
+            mostrar_procesos
+        )
+    
     boton_simular = ctk.CTkButton(ventana, text="🚀 Iniciar Simulacion", command=boton_simular,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)
     boton_simular.place(x=400, y=20)
-
 
     #boton para abrir archivo
     def boton_abrir():
         rutaArchivo = filedialog.askopenfilename(title="abrir archivo", filetypes=[("Archivos CSV", "*.csv")]) #title es para el titulo de la ventana, filetypes es para filtrar los tipos de archivos
         if rutaArchivo:
             filasProcesos = lector.lector_csv(rutaArchivo) #lista de procesos leidos del archivo csv
-            listaProcesos = pro.cargar_procesos(filasProcesos) #llama a la funcion de procesos para cargarlos
-            nonlocal proc_nuevos
-            proc_nuevos = listaProcesos
-            mostrar_procesos(listaProcesos)
+            pro.cargar_procesos(filasProcesos) #llama a la funcion de procesos para cargarlos
+            mostrar_procesos(pro.listaProcesos)
             
     boton_abrir = ctk.CTkButton(ventana, text="📁  Abrir archivo CSV", command=boton_abrir,font=("Segoe UI Variable Display Semib", 18),width=200,height=50) #se pone la funcion sin parentesis para que no se ejecute al iniciar la ventana
     boton_abrir.place(x=20, y=20)
@@ -249,4 +249,3 @@ def iniciar_interfaz(Particiones):
     #este es para abrir la ventana (todo tiene que estar antess 
     ventana.mainloop()
     
-#iniciar_interfaz()

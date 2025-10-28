@@ -1,8 +1,13 @@
 #modulo de simulador
-import time
-import entidad
+import procesos 
 import memoria
-import procesos
+
+#variables globales
+cpu_actual = None
+cola_terminados = []
+tiempo_simulacion = 0
+indice_procesos = 0
+referencia_ventana = None #referencia a la ventana principal
 
 #procesador SRTF    
 def asignar_cpu(cola_listos, cpu_actual):
@@ -10,39 +15,80 @@ def asignar_cpu(cola_listos, cpu_actual):
         cpu_actual = cola_listos[0] #se asigna el proceso al procesador
         cpu_actual.estado = "Ejecucion" #cambia su estado
         cola_listos.remove(cola_listos[0]) #saca el proceso de la cola de listos
-        print(f'\n Se cambió el estado del proceso {cola_listos[0].idproceso} a Ejecucion')  
+        print(f'\nSe cambió el estado del proceso {cpu_actual.idproceso} a Ejecucion')
     return cpu_actual
     
 #simulador para la cpu
-def simulador():
-    global tiempo_simulacion 
-    #Proceso actualmente en CPU
-    cpu= None
-    cola_terminados= []
-    #Asignacion de contadores 
+def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_actualizar_procesos):
+    #variables
+    global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, referencia_ventana
+    global func_cpu, func_particiones, func_procesos
+    #referencias para la interfaz
+    referencia_ventana = ventana
+    func_cpu = func_actualizar_cpu
+    func_particiones = func_actualizar_particiones
+    func_procesos = func_actualizar_procesos
+    #resetear el estado para la simulacion
+    cpu_actual = None
+    cola_terminados.clear()
     tiempo_simulacion = 0
-    i=0 
+    indice_procesos = 0
+    #llamar al primer paso de la simulacion
+    paso_simulador()
+    
+def paso_simulador():
+    global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, referencia_ventana
+    
     #------------------Simulacion--------------------#
+    #condicion de fin, si todos los procesos terminaron
+    if len(cola_terminados) == len(procesos.listaProcesos):
+        print("Carga de trabajo terminada. Procesos ejecutados: \n", len(cola_terminados))
+        return
+    
+    #tiempo de la simulacion
     print ("Tiempo de simulacion actual: ", tiempo_simulacion," segundos")
-    while (len(cola_terminados) != len(procesos.listaProcesos) - 1) :
-        #memoria
-        while tiempo_simulacion == procesos.listaProcesos[i].tiempoArribo:
-            #asigna el proceso a una particion   
-            memoria.best_fit(procesos.listaProcesos[i], memoria.particiones)
-            i= i+1
-        #cpu
-        if memoria.cola_listos and memoria.cola_listos[0].tiempoArribo == tiempo_simulacion:#se fija si hay procesos en la lista y que coincida el tiempo
-            if cpu is None:#cpu sin ningun proceso
-                cpu = asignar_cpu(memoria.cola_listos, cpu) #pone el nuevo proceso en la cpu  
-            elif memoria.cola_listos[0].tiempoIrrupcion < cpu.tiempo_res :#si ya hay un proceso en cpu
-                print(f'Se actualizo el estado del proceso {cpu.idproceso}: "{cpu.estado}" a Listo')
-                cpu.estado = 'Listo' #cambia el estado del proceso que sale a listo
-                memoria.cola_listos.insert(0, cpu) #agrega el proceso que sale de cpu a la cola de listos al principio
-                cpu = asignar_cpu(memoria.cola_listos, cpu) #pone el nuevo proceso en la cpu     
-
-        #manejo del tiempo
-        cpu.tiempo_res= cpu.tiempo_res - 1
-        tiempo_simulacion = tiempo_simulacion + 1
-        time.sleep(1) # un segundo 
-   
-    print("Despues: ",memoria.cola_listos)
+    
+    #memoria, cargar los procesos nuevos en la memoria
+    while indice_procesos < len(procesos.listaProcesos) and procesos.listaProcesos[indice_procesos].tiempoArribo <= tiempo_simulacion:
+        memoria.best_fit(procesos.listaProcesos[indice_procesos]) #llamo a best fit
+        indice_procesos += 1
+        
+    #memoria, para procesos suspendidos
+    if memoria.cola_suspendidos:
+        for proceso_suspendido in list(memoria.cola_suspendidos):
+            memoria.best_fit(proceso_suspendido)
+            
+    #CPU
+    if memoria.cola_listos and memoria.cola_listos[0].tiempoArribo <= tiempo_simulacion:
+        #SRTF
+        if cpu_actual is None:
+            cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
+        elif memoria.cola_listos[0].tiempoIrrupcion < cpu_actual.tiempo_res:
+            cpu_actual.estado = 'Listo'
+            print(f'Se actualizo el estado del proceso {cpu_actual.idproceso}: "{cpu_actual.estado}')
+            proceso_expropiado = cpu_actual
+            cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
+            memoria.cola_listos.append(proceso_expropiado)
+    
+    #manejo del tiempo y terminacion de procesos
+    if cpu_actual is not None: #si no hay ningun proceso en la cpu
+        if cpu_actual.tiempo_res <= 0:
+            cpu_actual.estado = 'Terminado'
+            cola_terminados.append(cpu_actual)
+            print ("Terminados: \n", len(cola_terminados))
+            memoria.liberar_particion(cpu_actual.idproceso)
+            print(f'Se actualizo el estado de {cpu_actual.idproceso} a {cpu_actual.estado}')
+            cpu_actual = None
+        else: 
+            cpu_actual.tiempo_res -= 1
+    #tiempo
+    tiempo_simulacion += 1
+    
+    #actualizar la interfaz
+    func_cpu(cpu_actual)
+    func_particiones(memoria.Particiones)
+    func_procesos(procesos.listaProcesos)
+    
+    #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
+    if len(cola_terminados) < len(procesos.listaProcesos):
+        referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos

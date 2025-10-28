@@ -1,5 +1,5 @@
 from entidad import Entidad 
-import procesos 
+
 Particiones = [] #lista de particiones
 cola_listos = []
 cola_suspendidos = []
