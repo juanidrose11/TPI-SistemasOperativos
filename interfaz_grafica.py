@@ -135,18 +135,19 @@ def iniciar_interfaz(Particiones):
             fila.place(x=10, y=50)
 
     #ventana de simulacion
-    def mostrar_simulacion():
+    def mostrar_estadisticas(tiempo,ocupadas,libres,listos,suspendidos,terminados):
         for widget in subventana_simulacion.winfo_children():
             if widget != titulo_simulacion:
                 widget.destroy()
+        texto = (f'⌛ Tiempo total de simulacion: {tiempo} segundos\nParticiones Ocupadas: {ocupadas}\nParticiones Libres: {libres}\nProcesos Listos: {listos}\nProcesos Suspendidos: {suspendidos}\nProcesos Terminados: {terminados}\n')
         tiempo_simulacion = ctk.CTkLabel(
             subventana_simulacion,
-            text = s.tiempo,
-            font = ("Segoe UI Variable Display Semib", 16),
+            text = texto,
+            font = ("Segoe UI Variable Display Semib", 20),
             anchor="w",
             width=320
         )
-        tiempo_simulacion.place(x=10, y=50)
+        tiempo_simulacion.place(x=10, y=60)
 
     #boton para iniciar la simulacion
     def boton_simular():
@@ -160,7 +161,8 @@ def iniciar_interfaz(Particiones):
             ventana, 
             mostrar_cpu, 
             mostrar_particiones, 
-            mostrar_procesos
+            mostrar_procesos,
+            mostrar_estadisticas
         )
     
     boton_simular = ctk.CTkButton(ventana, text="🚀 Iniciar Simulacion", command=boton_simular,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)

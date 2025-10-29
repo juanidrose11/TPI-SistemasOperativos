@@ -19,15 +19,16 @@ def asignar_cpu(cola_listos, cpu_actual):
     return cpu_actual
     
 #simulador para la cpu
-def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_actualizar_procesos):
+def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_actualizar_procesos, func_actualizar_estadisticas):
     #variables
     global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, referencia_ventana
-    global func_cpu, func_particiones, func_procesos
+    global func_cpu, func_particiones, func_procesos, func_estadisticas
     #referencias para la interfaz
     referencia_ventana = ventana
     func_cpu = func_actualizar_cpu
     func_particiones = func_actualizar_particiones
     func_procesos = func_actualizar_procesos
+    func_estadisticas = func_actualizar_estadisticas
     #resetear el estado para la simulacion
     cpu_actual = None
     cola_terminados.clear()
@@ -44,6 +45,9 @@ def paso_simulador():
     if len(cola_terminados) == len(procesos.listaProcesos):
         print("Carga de trabajo terminada. Procesos ejecutados: \n", len(cola_terminados))
         print("\nTiempo total de la simulacion: ",tiempo_simulacion,"segundos" )
+        #actualizar la interfaz
+        func_particiones(memoria.Particiones)
+        func_procesos(procesos.listaProcesos)
         return
     
     #tiempo de la simulacion
@@ -64,12 +68,18 @@ def paso_simulador():
         #SRTF
         if cpu_actual is None:
             cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
+            #actualizar la interfaz
+            func_particiones(memoria.Particiones)
+            func_procesos(procesos.listaProcesos)
         elif memoria.cola_listos[0].tiempoIrrupcion < cpu_actual.tiempo_res:
             cpu_actual.estado = 'Listo'
             print(f'Se actualizo el estado del proceso {cpu_actual.idproceso}: "{cpu_actual.estado}')
             proceso_expropiado = cpu_actual
             cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
             memoria.cola_listos.append(proceso_expropiado)
+            #actualizar la interfaz
+            func_particiones(memoria.Particiones)
+            func_procesos(procesos.listaProcesos)
     
     #manejo del tiempo y terminacion de procesos
     if cpu_actual is not None: #si no hay ningun proceso en la cpu
@@ -80,6 +90,9 @@ def paso_simulador():
             memoria.liberar_particion(cpu_actual.idproceso)
             print(f'Se actualizo el estado de {cpu_actual.idproceso} a {cpu_actual.estado}')
             cpu_actual = None
+            #actualizar la interfaz
+            func_particiones(memoria.Particiones)
+            func_procesos(procesos.listaProcesos)
         else: 
             cpu_actual.tiempo_res -= 1
     #tiempo
@@ -87,8 +100,12 @@ def paso_simulador():
     
     #actualizar la interfaz
     func_cpu(cpu_actual)
-    func_particiones(memoria.Particiones)
-    func_procesos(procesos.listaProcesos)
+    func_estadisticas(tiempo_simulacion,
+                      len(memoria.Particiones),
+                      len(memoria.Particiones),
+                      len(memoria.cola_listos),
+                      len(memoria.cola_suspendidos),
+                      len(cola_terminados))
     
     #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
     if len(cola_terminados) <= len(procesos.listaProcesos):
