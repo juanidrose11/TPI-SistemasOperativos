@@ -30,7 +30,8 @@ def cargar_particiones():
 
     global Particiones #esto es para usar la variable global
     Particiones = memoria
-    
+
+#funcion para resetear las particiones de procesos terminados    
 def liberar_particion(idproceso):
     for par in Particiones:
         if par.id_proceso == idproceso:
@@ -38,6 +39,14 @@ def liberar_particion(idproceso):
             par.frag_int = 0
             par.estado = 'Libre'
             print("Se liberó la particion: ",par.par_id)
+            
+#funcion para resetear la memoria
+def resetear_memoria():
+    global cola_suspendidos, cola_listos, Particiones
+    cola_listos = []
+    cola_suspendidos = []
+    Particiones = []
+    cargar_particiones()
 
 #funcion para asignar procesos a las particiones de la memoria
 def best_fit(proc_nuevo):

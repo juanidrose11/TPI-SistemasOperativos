@@ -151,6 +151,9 @@ def iniciar_interfaz(Particiones):
 
     #boton para iniciar la simulacion
     def boton_simular():
+        if pro.listaProcesos:
+            boton_abrir.configure(state="disabled")
+            boton_simular.configure(state="disabled")
         # Antes de iniciar, asegúrate de que haya procesos cargados
         if not pro.listaProcesos:
             print("Error: No hay procesos cargados para simular.")
@@ -181,19 +184,39 @@ def iniciar_interfaz(Particiones):
     
     #boton para pausar la simulacion
     def boton_pausar():
-        return print("pausaste")
+        s.pausar()
     boton_pausar = ctk.CTkButton(ventana, text="⏸️ Pausar Simulacion",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_pausar.place(x=720, y=20)
     
     #boton para reanudar la simulacion
     def boton_reanudar():
-        return print("reanudaste")
+        s.reanudar()
     boton_pausar = ctk.CTkButton(ventana, text="▶️ Reanudar Simulacion",command=boton_reanudar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_pausar.place(x=928, y=20)
     
     #boton para reiniciar todo
     def boton_reiniciar():
-        return print("reiniciaste")
+        #habilitar los botones
+        boton_abrir.configure(state="enabled")
+        boton_simular.configure(state="enabled")
+        #limpiar subventanas
+        for widget in subventana_simulacion.winfo_children():
+            if widget != titulo_simulacion:
+                widget.destroy()
+        for widget in subventana_procesos.winfo_children():
+            if widget != titulo_procesos:
+                widget.destroy()
+        # mensaje inicial
+        mensaje_inicial_procesos = ctk.CTkLabel(
+            subventana_procesos, 
+            text="No hay ningun proceso\nPuede cargarlos en el boton:\n'Abrir archivo CSV'",
+            font=("Segoe UI Variable Display Semib", 18), 
+            anchor="center",
+            width=320
+        )
+        # centrar el mensaje
+        mensaje_inicial_procesos.place(x=20, y=100)
+        s.reiniciar(ventana)
     boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_reiniciar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_reiniciar.place(x=1160, y=20)
     

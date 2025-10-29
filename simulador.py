@@ -8,6 +8,8 @@ cola_terminados = []
 tiempo_simulacion = 0
 indice_procesos = 0
 referencia_ventana = None #referencia a la ventana principal
+pausa = True
+id_siguiente_paso = None
 
 #procesador SRTF    
 def asignar_cpu(cola_listos, cpu_actual):
@@ -23,6 +25,7 @@ def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_ac
     #variables
     global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, referencia_ventana
     global func_cpu, func_particiones, func_procesos, func_estadisticas
+    global pausa
     #referencias para la interfaz
     referencia_ventana = ventana
     func_cpu = func_actualizar_cpu
@@ -34,11 +37,17 @@ def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_ac
     cola_terminados.clear()
     tiempo_simulacion = 0
     indice_procesos = 0
+    pausa = False 
     #llamar al primer paso de la simulacion
     paso_simulador()
     
 def paso_simulador():
     global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, referencia_ventana
+    global pausa, id_siguiente_paso
+    
+    if pausa:
+        id_siguiente_paso = None
+        return
     
     #------------------Simulacion--------------------#
     #condicion de fin, si todos los procesos terminaron
@@ -48,6 +57,7 @@ def paso_simulador():
         #actualizar la interfaz
         func_particiones(memoria.Particiones)
         func_procesos(procesos.listaProcesos)
+        pausa = True #detener simulacion
         return
     
     #tiempo de la simulacion
@@ -109,4 +119,51 @@ def paso_simulador():
     
     #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
     if len(cola_terminados) <= len(procesos.listaProcesos):
-        referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
+        id_siguiente_paso = referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
+
+#funcion de pausa
+def pausar():
+    global pausa
+    pausa = True
+    print("Simulacion pausada")
+
+#funcion para reanudar
+def reanudar():
+    global pausa
+    if pausa:
+        pausa = False
+        print("Simulacion reanudada")
+        paso_simulador()
+        
+#funcion reiniciar ESTA NO ANDA TODAVIA
+def reiniciar(ventana):
+    global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, pausa, id_siguiente_paso
+    
+    #detener cualquier paso programado
+    if id_siguiente_paso is not None:
+        ventana.after_cancel(id_siguiente_paso)
+        id_siguiente_paso = None
+        
+    #resetear variables
+    cpu_actual = None
+    cola_terminados.clear()
+    tiempo_simulacion = 0
+    indice_procesos = 0
+    pausa = True
+    
+    #resetear listas
+    procesos.resetear_procesos()
+    memoria.resetear_memoria()
+    
+    #actualizar la interfaz al estado inicial
+    func_cpu(None)
+    func_particiones(memoria.Particiones)
+    #func_procesos(procesos.listaProcesos)
+    #func_estadisticas(0,
+                      #len(memoria.Particiones),
+                      #len(memoria.Particiones),
+                      #0,
+                      #0,
+                      #0)
+    
+    print("Simulacion reiniciada")        
