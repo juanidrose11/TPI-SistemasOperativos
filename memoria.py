@@ -5,8 +5,9 @@ cola_listos = []
 cola_suspendidos = []
 #clase para las particiones
 class Particion(Entidad): 
-    def __init__(self, par_id, tamaño,estado,id_proceso): #solamente lo que el objeto recibira como parametro
+    def __init__(self, par_id, dir_comienzo, tamaño, estado, id_proceso): #solamente lo que el objeto recibira como parametro
         self.par_id  = par_id  
+        self.dir_comienzo = dir_comienzo
         self.tamaño =  int(tamaño) 
         self.id_proceso = id_proceso 
         self.frag_int= 0 #fragmentacion interna
@@ -15,10 +16,10 @@ class Particion(Entidad):
 #funcion para crear y cargar las particiones
 def cargar_particiones():
     memoria=[]
-    P0= Particion('P0', 100, 'Ocupado','SO')
-    P1= Particion('P1', 250, 'Libre',None)
-    P2= Particion('P2', 150, 'Libre',None)    
-    P3 = Particion('P3', 50, 'Libre',None)
+    P0= Particion('P0', 0, 100, 'Ocupado','SO')
+    P1= Particion('P1', 100, 250, 'Libre',None)
+    P2= Particion('P2', 350, 150, 'Libre',None)    
+    P3 = Particion('P3', 400, 50, 'Libre',None)
     memoria.append(P0)
     memoria.append(P1)
     memoria.append(P2)

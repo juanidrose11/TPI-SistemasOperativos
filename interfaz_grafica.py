@@ -78,13 +78,13 @@ def iniciar_interfaz(Particiones):
         # config de las columnas para la tabla de particiones
         subventana_particiones.grid_columnconfigure((0, 1, 2, 3), weight=3) #4 columnas
         #titulos de los datos 
-        encabezados = ["ID", "Tamaño", "Estado", "Proceso cargado"]
+        encabezados = ["ID", "Direccion de comienzo","Tamaño", "Proceso cargado", "Fragmentacion interna","Estado"]
         # aca agrego el encabezado
         for col, texto_encabezados in enumerate(encabezados):
             encabezados_label = ctk.CTkLabel(
                 subventana_particiones,
                 text=texto_encabezados,
-                font=("Segoe UI Variable Display Semib", 18, "bold"),
+                font=("Segoe UI Variable Display Semib", 16, "bold"),
                 anchor="center"
             )
             # fila 0 para los encabezados
@@ -94,16 +94,18 @@ def iniciar_interfaz(Particiones):
             row_index = i + 1
             datos_particion = [
                 particion.par_id,
+                particion.dir_comienzo,
                 f"{particion.tamaño}K",
-                particion.estado,
-                particion.id_proceso
+                particion.id_proceso,
+                f"{particion.frag_int}k",
+                particion.estado
             ]
             # se crea una etiqueta para cada dato en su columna respectivamente
             for col, dato in enumerate(datos_particion):
                 datos_label = ctk.CTkLabel(
                     subventana_particiones,
                     text=str(dato),
-                    font=("Segoe UI Variable Display Semib", 18),
+                    font=("Segoe UI Variable Display Semib", 16),
                     anchor="center" 
                 )
                 datos_label.grid(row=row_index, column=col, padx=5, pady=1, sticky="nsew")
