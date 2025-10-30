@@ -95,6 +95,7 @@ def best_fit(proc_nuevo):
         
     if not proceso_cargado:
         if not proc_nuevo in cola_suspendidos:
+            proc_nuevo.estado = 'Suspendido'
             cola_suspendidos.append(proc_nuevo)
         
           

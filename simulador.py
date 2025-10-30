@@ -3,13 +3,13 @@ import procesos
 import memoria
 
 #variables globales
-cpu_actual = None
-cola_terminados = []
-tiempo_simulacion = 0
-indice_procesos = 0
+cpu_actual = None #proceso en la cpu
+cola_terminados = [] #procesos terminados
+tiempo_simulacion = 0 #tiempo
+indice_procesos = 0 #indice para manejar procesos nuevos
 referencia_ventana = None #referencia a la ventana principal
-pausa = True
-id_siguiente_paso = None
+pausa = True #para pausar y despausar la simulacion
+id_siguiente_paso = None #referencia del siguiente paso luego de pausar
 
 #procesador SRTF    
 def asignar_cpu(cola_listos, cpu_actual):
@@ -67,6 +67,9 @@ def paso_simulador():
     while indice_procesos < len(procesos.listaProcesos) and procesos.listaProcesos[indice_procesos].tiempoArribo <= tiempo_simulacion:
         memoria.best_fit(procesos.listaProcesos[indice_procesos]) #llamo a best fit
         indice_procesos += 1
+        #actualizar la interfaz
+        func_particiones(memoria.Particiones)
+        func_procesos(procesos.listaProcesos)
         
     #memoria, para procesos suspendidos
     if memoria.cola_suspendidos:
@@ -107,12 +110,11 @@ def paso_simulador():
             cpu_actual.tiempo_res -= 1
     #tiempo
     tiempo_simulacion += 1
-    
     #actualizar la interfaz
     func_cpu(cpu_actual)
     func_estadisticas(tiempo_simulacion,
-                      len(memoria.Particiones),
-                      len(memoria.Particiones),
+                      sum(1 for p in memoria.Particiones if p.estado == 'Ocupado'),
+                      sum(1 for p in memoria.Particiones if p.estado == 'Libre'),
                       len(memoria.cola_listos),
                       len(memoria.cola_suspendidos),
                       len(cola_terminados))
