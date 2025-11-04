@@ -64,32 +64,41 @@ def paso_simulador():
     print ("Tiempo de simulacion actual: ", tiempo_simulacion," segundos")
     
     #memoria, cargar los procesos nuevos en la memoria
-    while indice_procesos < len(procesos.listaProcesos) and procesos.listaProcesos[indice_procesos].tiempoArribo <= tiempo_simulacion:
-        memoria.best_fit(procesos.listaProcesos[indice_procesos]) #llamo a best fit
-        indice_procesos += 1
-        #actualizar la interfaz
-        func_particiones(memoria.Particiones)
-        func_procesos(procesos.listaProcesos)
+    for proceso in procesos.listaProcesos:
+        if proceso.estado == 'Nuevo' and proceso.tiempoArribo <= tiempo_simulacion:
+            memoria.best_fit(proceso)
+            if memoria.proceso_cargado or memoria.proceso_suspendido:
+                #actualizar la interfaz
+                func_particiones(memoria.Particiones)
+                func_procesos(procesos.listaProcesos)
         
     #memoria, para procesos suspendidos
     if memoria.cola_suspendidos:
-        for proceso_suspendido in list(memoria.cola_suspendidos):
+        for proceso_suspendido in memoria.cola_suspendidos:
+            print("Llamada de best fit en suspendidos")
             memoria.best_fit(proceso_suspendido)
+            if memoria.proceso_cargado:
+                #actualizar la interfaz
+                func_particiones(memoria.Particiones)
+                func_procesos(procesos.listaProcesos)
             
     #CPU
     if memoria.cola_listos and memoria.cola_listos[0].tiempoArribo <= tiempo_simulacion:
         #SRTF
-        if cpu_actual is None:
-            cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
+        if cpu_actual is None: #ningun proceso en cpu
+            print ("Procesos listos: ",len(memoria.cola_listos))
+            cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual) #asigna el proceso a la cpu
+            print ("Procesos listos: ",len(memoria.cola_listos))
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
-        elif memoria.cola_listos[0].tiempoIrrupcion < cpu_actual.tiempo_res:
-            cpu_actual.estado = 'Listo'
+        elif memoria.cola_listos[0].tiempoIrrupcion < cpu_actual.tiempo_res: #expropiacion
+            cpu_actual.estado = 'Listo' #proceso expropiado a listo
             print(f'Se actualizo el estado del proceso {cpu_actual.idproceso}: "{cpu_actual.estado}')
             proceso_expropiado = cpu_actual
-            cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
-            memoria.cola_listos.append(proceso_expropiado)
+            cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual) #proceso nuevo a la cpu
+            print("El proceso ",cpu_actual.idproceso, " expropió al proceso ", proceso_expropiado.idproceso, " de la cpu")
+            memoria.cola_listos.insert(0,proceso_expropiado) #agrega el expropiado a listos en primera posicion
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
@@ -115,6 +124,7 @@ def paso_simulador():
     func_estadisticas(tiempo_simulacion,
                       sum(1 for p in memoria.Particiones if p.estado == 'Ocupado'),
                       sum(1 for p in memoria.Particiones if p.estado == 'Libre'),
+                      len(procesos.listaProcesos),
                       len(memoria.cola_listos),
                       len(memoria.cola_suspendidos),
                       len(cola_terminados))

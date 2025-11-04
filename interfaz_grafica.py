@@ -137,11 +137,11 @@ def iniciar_interfaz(Particiones):
             fila.place(x=10, y=50)
 
     #ventana de simulacion
-    def mostrar_estadisticas(tiempo,ocupadas,libres,listos,suspendidos,terminados):
+    def mostrar_estadisticas(tiempo,ocupadas,libres,nuevos,listos,suspendidos,terminados):
         for widget in subventana_simulacion.winfo_children():
             if widget != titulo_simulacion:
                 widget.destroy()
-        texto = (f'⌛ Tiempo total de simulacion: {tiempo} segundos\nParticiones Ocupadas: {ocupadas}\nParticiones Libres: {libres}\nProcesos Listos: {listos}\nProcesos Suspendidos: {suspendidos}\nProcesos Terminados: {terminados}\n')
+        texto = (f'⌛ Tiempo total de simulacion: {tiempo} segundos\nParticiones Ocupadas: {ocupadas}\nParticiones Libres: {libres}\nProcesos Nuevos: {nuevos}\nProcesos Listos: {listos}\nProcesos Suspendidos: {suspendidos}\nProcesos Terminados: {terminados}\n')
         tiempo_simulacion = ctk.CTkLabel(
             subventana_simulacion,
             text = texto,

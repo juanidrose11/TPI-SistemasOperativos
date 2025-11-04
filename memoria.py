@@ -1,8 +1,10 @@
-from entidad import Entidad 
+from entidad import Entidad
 
 Particiones = [] #lista de particiones
-cola_listos = []
-cola_suspendidos = []
+cola_listos = [] #lista de procesos en estado de listo
+cola_suspendidos = [] #lista de procesos en estado de suspendido
+proceso_cargado = False
+proceso_suspendido = False
 #clase para las particiones
 class Particion(Entidad): 
     def __init__(self, par_id, dir_comienzo, tamaño, estado, id_proceso): #solamente lo que el objeto recibira como parametro
@@ -15,22 +17,21 @@ class Particion(Entidad):
 
 #funcion para crear y cargar las particiones
 def cargar_particiones():
-    memoria=[]
-    P0= Particion('P0', 0, 100, 'Ocupado','SO')
+    global Particiones
+    P0= Particion('P0', 0, 100, 'Ocupado','SO') #particion para el sistema operativo
     P1= Particion('P1', 100, 250, 'Libre',None)
     P2= Particion('P2', 350, 150, 'Libre',None)    
     P3 = Particion('P3', 400, 50, 'Libre',None)
-    memoria.append(P0)
-    memoria.append(P1)
-    memoria.append(P2)
-    memoria.append(P3)
+    #agregar particiones a la lista
+    Particiones.append(P0)
+    Particiones.append(P1)
+    Particiones.append(P2)
+    Particiones.append(P3)
     #Informacion de seteo 
     print("Se han seteado las particiones")
-    for fila in memoria: 
-        fila.mostrar_atributos() 
+    for fila in Particiones: 
+        fila.mostrar_atributos()
 
-    global Particiones #esto es para usar la variable global
-    Particiones = memoria
 
 #funcion para resetear las particiones de procesos terminados    
 def liberar_particion(idproceso):
@@ -51,18 +52,28 @@ def resetear_memoria():
 
 #funcion para asignar procesos a las particiones de la memoria
 def best_fit(proc_nuevo):
-    global Particiones
-    global cola_listos
+    #variables globales
+    global Particiones,cola_listos, proceso_cargado, proceso_suspendido
     #algoritmo best fit - memoria
     resg_fi = float('inf')
     mejorParticion = None 
     proceso_cargado = False
-    for part in Particiones:
+    proceso_suspendido = False
+    multiprogramacion_alcanzada = False
+    #controlar multiprogramacion 5
+    if (len(cola_listos) + len(cola_suspendidos)) >= 5:
+        multiprogramacion_alcanzada = True
         if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
-            break 
+            print ("Listos: ",len(cola_listos)," Suspendidos ",len(cola_suspendidos)," MULTIPROGRAMACION 5")
+            return
+    #bucle best fit
+    for part in Particiones:
+        #todas las particiones ocupdas
+        if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
+            break
+        #particiones libres
         if part.estado != 'Libre':
-            continue
-
+            continue # va a la siguiente particion
         if part.tamaño == proc_nuevo.tamaño: 
             part.id_proceso = proc_nuevo.idproceso 
             part.estado = 'Ocupado' 
@@ -78,7 +89,7 @@ def best_fit(proc_nuevo):
             if (part.tamaño > proc_nuevo.tamaño) and ((part.tamaño - proc_nuevo.tamaño) < resg_fi): 
                 resg_fi = part.tamaño - proc_nuevo.tamaño 
                 mejorParticion = part 
-
+    #best fit
     if mejorParticion is not None: 
         mejorParticion.id_proceso = proc_nuevo.idproceso
         mejorParticion.frag_int = resg_fi 
@@ -89,14 +100,14 @@ def best_fit(proc_nuevo):
         print(f'\n Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
         print(f'\n Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
         proceso_cargado = True
-    
-    if proceso_cargado and proc_nuevo in cola_suspendidos:
-        cola_suspendidos.remove(cola_suspendidos[0])
-        
-    if not proceso_cargado:
-        if not proc_nuevo in cola_suspendidos:
+    #sacar de suspendido al proceso cargado
+    if proceso_cargado and (proc_nuevo in cola_suspendidos):
+        print("Se cargó el proceso suspendido ",proc_nuevo.idproceso, " a la memoria")
+        cola_suspendidos.remove(proc_nuevo)
+    #agregar proceso no cargado a suspendido
+    if not proceso_cargado and not multiprogramacion_alcanzada:
+        if not (proc_nuevo in cola_suspendidos):
+            proceso_suspendido = True
             proc_nuevo.estado = 'Suspendido'
-            cola_suspendidos.append(proc_nuevo)
-        
-          
-        
+            print("El proceso ",proc_nuevo.idproceso, " pasó a ",proc_nuevo.estado)
+            cola_suspendidos.append(proc_nuevo)      
