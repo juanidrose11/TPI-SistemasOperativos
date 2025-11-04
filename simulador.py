@@ -6,7 +6,6 @@ import memoria
 cpu_actual = None #proceso en la cpu
 cola_terminados = [] #procesos terminados
 tiempo_simulacion = 0 #tiempo
-indice_procesos = 0 #indice para manejar procesos nuevos
 referencia_ventana = None #referencia a la ventana principal
 pausa = True #para pausar y despausar la simulacion
 id_siguiente_paso = None #referencia del siguiente paso luego de pausar
@@ -23,7 +22,7 @@ def asignar_cpu(cola_listos, cpu_actual):
 #simulador para la cpu
 def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_actualizar_procesos, func_actualizar_estadisticas):
     #variables
-    global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, referencia_ventana
+    global cpu_actual, cola_terminados, tiempo_simulacion, referencia_ventana
     global func_cpu, func_particiones, func_procesos, func_estadisticas
     global pausa
     #referencias para la interfaz
@@ -36,13 +35,12 @@ def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_ac
     cpu_actual = None
     cola_terminados.clear()
     tiempo_simulacion = 0
-    indice_procesos = 0
     pausa = False 
     #llamar al primer paso de la simulacion
     paso_simulador()
     
 def paso_simulador():
-    global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, referencia_ventana
+    global cpu_actual, cola_terminados, tiempo_simulacion, referencia_ventana
     global pausa, id_siguiente_paso
     
     if pausa:
@@ -75,7 +73,6 @@ def paso_simulador():
     #memoria, para procesos suspendidos
     if memoria.cola_suspendidos:
         for proceso_suspendido in memoria.cola_suspendidos:
-            print("Llamada de best fit en suspendidos")
             memoria.best_fit(proceso_suspendido)
             if memoria.proceso_cargado:
                 #actualizar la interfaz
@@ -86,9 +83,7 @@ def paso_simulador():
     if memoria.cola_listos and memoria.cola_listos[0].tiempoArribo <= tiempo_simulacion:
         #SRTF
         if cpu_actual is None: #ningun proceso en cpu
-            print ("Procesos listos: ",len(memoria.cola_listos))
             cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual) #asigna el proceso a la cpu
-            print ("Procesos listos: ",len(memoria.cola_listos))
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
@@ -160,7 +155,6 @@ def reiniciar(ventana):
     cpu_actual = None
     cola_terminados.clear()
     tiempo_simulacion = 0
-    indice_procesos = 0
     pausa = True
     
     #resetear listas
