@@ -116,7 +116,13 @@ def iniciar_interfaz(Particiones):
             if widget != titulo_cpu:
                 widget.destroy()
         if proceso_cpu:
-            texto = f"Ejecutando: {proceso_cpu.idproceso}\nTamaño: {proceso_cpu.tamaño}K\nArribo: {proceso_cpu.tiempoArribo}\nIrrupcion: {proceso_cpu.tiempoIrrupcion}\nEstado: {proceso_cpu.estado}\nTiempo restante: {proceso_cpu.tiempo_res}\nParticion asignada: {proceso_cpu.idPart}"
+            texto = (f"Ejecutando: {proceso_cpu.idproceso}\n"
+                    f"Tamaño: {proceso_cpu.tamaño}K\n"
+                    f"Arribo: {proceso_cpu.tiempoArribo}\n"
+                    f"Irrupcion: {proceso_cpu.tiempoIrrupcion}\n"
+                    f"Estado: {proceso_cpu.estado}\n"
+                    f"Tiempo restante: {proceso_cpu.tiempo_res}\n"
+                    f"Particion asignada: {proceso_cpu.idPart}")
             fila = ctk.CTkLabel(
                 subventana_cpu, 
                 text=texto,
@@ -141,15 +147,33 @@ def iniciar_interfaz(Particiones):
         for widget in subventana_simulacion.winfo_children():
             if widget != titulo_simulacion:
                 widget.destroy()
-        texto = (f'⌛ Tiempo total de simulacion: {tiempo} segundos\nParticiones Ocupadas: {ocupadas}\nParticiones Libres: {libres}\nProcesos Nuevos: {nuevos}\nProcesos Listos: {listos}\nProcesos Suspendidos: {suspendidos}\nProcesos Terminados: {terminados}\n')
-        tiempo_simulacion = ctk.CTkLabel(
+        #parte izquierda de las estadisticas
+        texto1 = (f'⌛ Tiempo total: {tiempo} segundos\n\n'
+         f'Particiones Ocupadas: {ocupadas}\n'
+         f'Particiones Libres: {libres}\n'
+         f'Procesos Nuevos: {nuevos}\n'
+         f'Procesos Listos: {listos}\n'
+         f'Procesos Suspendidos: {suspendidos}\n'
+         f'Procesos Terminados: {terminados}\n'
+         )
+        estadisticas_simulacion1 = ctk.CTkLabel(
             subventana_simulacion,
-            text = texto,
+            text = texto1,
             font = ("Segoe UI Variable Display Semib", 20),
             anchor="w",
-            width=320
+            width=300
         )
-        tiempo_simulacion.place(x=10, y=60)
+        estadisticas_simulacion1.place(x=10, y=60)
+        #parte derecha de las estadisticas
+        texto2 = "TEXTO DOS"
+        estadisticas_simulacion2 = ctk.CTkLabel(
+            subventana_simulacion,
+            text = texto2,
+            font = ("Segoe UI Variable Display Semib", 20),
+            anchor="w",
+            width=300
+        )
+        estadisticas_simulacion2.place(x=310, y=60)
 
     #boton para iniciar la simulacion
     def boton_simular():

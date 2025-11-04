@@ -167,12 +167,5 @@ def reiniciar(ventana):
     #actualizar la interfaz al estado inicial
     func_cpu(None)
     func_particiones(memoria.Particiones)
-    #func_procesos(procesos.listaProcesos)
-    #func_estadisticas(0,
-                      #len(memoria.Particiones),
-                      #len(memoria.Particiones),
-                      #0,
-                      #0,
-                      #0)
     
     print("Simulacion reiniciada")        
