@@ -3,6 +3,7 @@ from entidad import Entidad
 Particiones = [] #lista de particiones
 cola_listos = [] #lista de procesos en estado de listo
 cola_suspendidos = [] #lista de procesos en estado de suspendido
+procesos_grandes = [] #lista para procesos que no entran
 proceso_cargado = False
 proceso_suspendido = False
 #clase para las particiones
@@ -44,10 +45,11 @@ def liberar_particion(idproceso):
             
 #funcion para resetear la memoria
 def resetear_memoria():
-    global cola_suspendidos, cola_listos, Particiones,proceso_cargado,proceso_suspendido
+    global cola_suspendidos, cola_listos, Particiones,proceso_cargado,proceso_suspendido,procesos_grandes
     cola_listos = []
     cola_suspendidos = []
     Particiones = []
+    procesos_grandes = []
     proceso_cargado = False
     proceso_suspendido = False
     cargar_particiones()
@@ -55,13 +57,19 @@ def resetear_memoria():
 #funcion para asignar procesos a las particiones de la memoria
 def best_fit(proc_nuevo):
     #variables globales
-    global Particiones,cola_listos, proceso_cargado, proceso_suspendido
+    global Particiones,cola_listos, proceso_cargado, proceso_suspendido, procesos_grandes
     #algoritmo best fit - memoria
     resg_fi = float('inf')
     mejorParticion = None 
     proceso_cargado = False
     proceso_suspendido = False
     multiprogramacion_alcanzada = False
+    #controlar si el proceso es demasiado grande
+    if proc_nuevo.tamaño > 250:
+        global procesos_grandes
+        print ("El proceso: ",proc_nuevo.idproceso," supera el tamaño de la particion mas grande")
+        procesos_grandes.append(proc_nuevo)
+        return
     #controlar multiprogramacion 5
     if (len(cola_listos) + len(cola_suspendidos)) >= 5:
         multiprogramacion_alcanzada = True

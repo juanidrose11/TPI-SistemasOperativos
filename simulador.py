@@ -49,9 +49,11 @@ def paso_simulador():
     
     #------------------Simulacion--------------------#
     #condicion de fin, si todos los procesos terminaron
-    if len(cola_terminados) == len(procesos.listaProcesos):
+    if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
         print("Carga de trabajo terminada. Procesos ejecutados: \n", len(cola_terminados))
         print("\nTiempo total de la simulacion: ",tiempo_simulacion,"segundos" )
+        if memoria.procesos_grandes:
+            print("Procesos que no se ejecutaron: ",memoria.procesos_grandes)
         #actualizar la interfaz
         func_particiones(memoria.Particiones)
         func_procesos(procesos.listaProcesos)
@@ -64,7 +66,8 @@ def paso_simulador():
     #memoria, cargar los procesos nuevos en la memoria
     for proceso in procesos.listaProcesos:
         if proceso.estado == 'Nuevo' and proceso.tiempoArribo <= tiempo_simulacion:
-            memoria.best_fit(proceso)
+            if proceso not in memoria.procesos_grandes:
+                memoria.best_fit(proceso)
             if memoria.proceso_cargado or memoria.proceso_suspendido:
                 #actualizar la interfaz
                 func_particiones(memoria.Particiones)
