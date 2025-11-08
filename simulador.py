@@ -51,11 +51,12 @@ def paso_simulador():
     #------------------Simulacion--------------------#
     #condicion de fin, si todos los procesos terminaron
     if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
-        prints.append(f'{tiempo_simulacion}s - Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
+        prints.append(f'Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
         prints.append(f'Tiempo total de la simulacion: {tiempo_simulacion} segundos')
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron: {memoria.procesos_grandes}')
         #actualizar la interfaz
+        func_estadisticas(tiempo_simulacion,prints)
         func_particiones(memoria.Particiones)
         func_procesos(procesos.listaProcesos)
         pausa = True #detener simulacion

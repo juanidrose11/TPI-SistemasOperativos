@@ -38,7 +38,7 @@ def liberar_particion(idproceso):
             par.id_proceso = None
             par.frag_int = 0
             par.estado = 'Libre'
-            print("Se liberó la particion: ",par.par_id)
+            prints_memoria.append(f'Se liberó la particion {par.par_id}')
             
 #funcion para resetear la memoria
 def resetear_memoria():
