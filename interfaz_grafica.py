@@ -1,14 +1,15 @@
 import customtkinter as ctk #libreria para interfaz grafica custom
 from tkinter import filedialog #libreria para abrir archivos
-import tkinter as tk
-from tkinter.scrolledtext import ScrolledText
-import tkinter.font as tkFont
 import lector_csv as lector #importa el modulo lector_csv.py
 import procesos as pro #importa el modulo procesos.py
 import simulador as s #importa el modulo simulador.py
 
+texto_tiempo = None
+logs = None
+
 #funcion para la interfaz
 def iniciar_interfaz(Particiones):
+    viejos_logs = []
     #configuracion de la ventana principal
     ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
     ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
@@ -127,7 +128,7 @@ def iniciar_interfaz(Particiones):
                     f"Tiempo restante: {proceso_cpu.tiempo_res}\n"
                     f"Particion asignada: {proceso_cpu.idPart}")
             fila = ctk.CTkLabel(
-                subventana_cpu, 
+                subventana_cpu,
                 text=texto,
                 font=("Segoe UI Variable Display Semib", 18), 
                 anchor="w",
@@ -144,159 +145,53 @@ def iniciar_interfaz(Particiones):
                 width=320
             )
             fila.place(x=10, y=50)
-
-    #ventana de simulacion
-    subventana_simulacion = ctk.CTkFrame(ventana, width=630, height=600,corner_radius=10)
-    subventana_simulacion.place(x=720,y=80)
-    titulo_simulacion = ctk.CTkLabel(subventana_simulacion,text="📈 Estadisticas", font=("Segoe UI Variable Display Semib", 20))
-    titulo_simulacion.place(x=10,y=10)
-
-    # --- Configuración fácil del área de logs (ajusta este diccionario) ---
-    # Cambia los valores aquí para mover/redimensionar/colorear el log sin indagar
-    # en el resto del código.
-    LOG_CONFIG = {
-        "border_px": 0,             # grosor del borde en px (0 para sin borde)
-        "border_color": "#000dff",# color del borde (hex)
-        "width": 7500,               # ancho total (incluye borde)
-        "height":405,              # alto total (incluye borde)
-        "pos_x": 0,                # posición X relativa a subventana_simulacion
-        "pos_y": 250,               # posición Y relativa a subventana_simulacion
-        "inner_corner": 4,          # corner_radius del CTkFrame interior
-        "inner_bg": "#00ff91"     # color de fondo del contenedor interior
-    }
-
-    border_px = LOG_CONFIG["border_px"]
-    border_color = LOG_CONFIG["border_color"]
-    container_w, container_h = LOG_CONFIG["width"], LOG_CONFIG["height"]
-    LOG_POS_X, LOG_POS_Y = LOG_CONFIG["pos_x"], LOG_CONFIG["pos_y"]
-    inner_corner = LOG_CONFIG.get("inner_corner", 4)
-    inner_bg = LOG_CONFIG.get("inner_bg", "#ffffff")
-
-    # Si el borde está desactivado (0), no creamos el frame exterior y colocamos
-    # el contenedor directamente sobre la subventana. Esto permite "quitar" el borde.
-    '''
-    if border_px and border_px > 0:
-        outer_border = tk.Frame(subventana_simulacion, bg=border_color, width=container_w, height=container_h)
-        outer_border.place(x=LOG_POS_X, y=LOG_POS_Y)
-        parent_for_inner = outer_border
-        inner_x, inner_y = border_px, border_px
-        inner_w = container_w - 2 * border_px
-        inner_h = container_h - 2 * border_px
-    #else:
-  '''  
-    parent_for_inner = subventana_simulacion
-    inner_x, inner_y = LOG_POS_X, LOG_POS_Y
-    inner_w = container_w
-    inner_h = container_h
-
-    # inner frame con estilo CTk (contenido del log)
-    log_container = ctk.CTkFrame(
-        parent_for_inner,
-        width=inner_w,
-        height=inner_h,
-        corner_radius=inner_corner,
-        fg_color=inner_bg
-    )
-    # colocar el inner (si hay outer_border se verá el borde)
-    log_container.place(x=inner_x, y=inner_y)
-
-    # definir la fuente que quieras
-    log_font = tkFont.Font(family="Consolas", size=12)   # ejemplo: Consolas 12pt
-
-    # al crear el Text, pásala con el argumento `font`
-    log_text = tk.Text(
-        log_container,
-        wrap='word',
-        state='disabled',
-        bg='#0b1220',
-        fg='#e5e7eb',
-        insertbackground='#e5e7eb',
-        relief='flat',
-        padx=6,
-        pady=6,
-        font=log_font
-    )
-
-    # scrollbar (customtkinter) a la derecha del text
-    scroll_vert = ctk.CTkScrollbar(log_container, orientation='vertical', command=log_text.yview)
-    # empaquetar para que el tamaño se gestione automáticamente
-    scroll_vert.pack(side='right', fill='y', padx=(0,4), pady=4)
-    log_text.configure(yscrollcommand=scroll_vert.set)
-    log_text.pack(side='left', fill='both', expand=True, padx=(4,0), pady=4)
-
-    # configurar tags de color
-    try:
-        log_text.tag_config('load', foreground='#28a745')
-        log_text.tag_config('free', foreground='#ff9800')
-        log_text.tag_config('error', foreground='#f44336')
-        log_text.tag_config('term', foreground='#9c27b0')
-        log_text.tag_config('info', foreground='#e5e7eb')
-    except Exception:
-        pass
-    class _EstadoLog:
-        def __init__(self):
-            self.event_last_index = 0
-    interfaz_estadisticas_state = _EstadoLog()
-
-    def append_event_log(msg: str):
-        tag = 'info'
-        m = msg.lower()
-        if 'se carg' in m or 'se cargó' in m or 'carg' in m:
-            tag = 'load'
-        elif 'liber' in m or 'liberó' in m:
-            tag = 'free'
-        elif 'error' in m or 'inválid' in m:
-            tag = 'error'
-        elif 'termin' in m:
-            tag = 'term'
-        try:
-            log_text.configure(state='normal')
-            log_text.insert('end', msg + '\n', tag)
-            log_text.see('end')
-        finally:
-            log_text.configure(state='disabled')
-
-    def mostrar_estadisticas(tiempo,ocupadas,libres,nuevos,listos,suspendidos,terminados, events=None):
-        # actualizar las estadísticas numéricas (lado izquierdo)
-        texto1 = (f'⌛ Tiempo total: {tiempo} segundos\n\n'
-         f'Particiones Ocupadas: {ocupadas}\n'
-         f'Particiones Libres: {libres}\n'
-         f'Procesos Nuevos: {nuevos}\n'
-         f'Procesos Listos: {listos}\n'
-         f'Procesos Suspendidos: {suspendidos}\n'
-         f'Procesos Terminados: {terminados}\n'
-         )
-        estadisticas_simulacion1 = ctk.CTkLabel(
-            subventana_simulacion,
-            text = texto1,
-            font = ("Segoe UI Variable Display Semib", 20),
-            anchor="w",
-            width=300
-        )
-        estadisticas_simulacion1.place(x=10, y=60)
-
-        if events:
-            for e in events:
-                append_event_log(f"TS={tiempo} {e}")
-
-        eventos_global = getattr(pro, 'eventos', None)
-        if isinstance(eventos_global, list):
-            last_idx = interfaz_estadisticas_state.event_last_index
-            for e in eventos_global[last_idx:]:
-                append_event_log(str(e))
-            interfaz_estadisticas_state.event_last_index = len(eventos_global)
+    
+    #estadisticas
+    def mostrar_estadisticas(tiempo,nuevos_logs):
+        global texto_tiempo, logs
+        
+        # actualizar el label del tiempo
+        texto_tiempo.configure(text=f'⌛ Tiempo total: {tiempo} segundos')
+        
+        #insertar el nuevo log en el textbox
+        for nuevo_log in nuevos_logs:
+            if nuevo_log not in viejos_logs:
+                logs.insert(index="end", text=f"{tiempo}- {nuevo_log}\n")
+                logs.see("end") # scrolear al final
+                viejos_logs.append(nuevo_log)
+        
 
     #boton para iniciar la simulacion
     def boton_simular():
+        global texto_tiempo, logs
         if pro.listaProcesos:
             boton_abrir.configure(state="disabled")
             boton_simular.configure(state="disabled")
-        # Antes de iniciar, asegúrate de que haya procesos cargados
+        # antes de iniciar se asegura de que haya procesos cargados
         if not pro.listaProcesos:
             print("Error: No hay procesos cargados para simular.")
             return
 
-        # Llama a la función de inicio de la simulación, pasándole la ventana y las funciones de actualización
+        #label que muestra el tiempo                
+        texto = (f'⌛ Tiempo total: {0} segundos')
+        texto_tiempo = ctk.CTkLabel(
+            subventana_estadisticas,
+            width=600,
+            height=20,
+            font=("Segoe UI Variable Display Semib", 20),
+            text=texto,
+            )
+        texto_tiempo.place(x=15,y=50)
+        #subventana de logs
+        logs = ctk.CTkTextbox(
+            subventana_estadisticas,
+            width=600,
+            height=250,
+            font=("Segoe UI Variable Display Semib", 20)
+            )
+        logs.place(x=15, y=90)
+        
+        # llama a la funcion de inicio de la simulacion
         s.simulador(
             ventana, 
             mostrar_cpu, 
@@ -337,8 +232,8 @@ def iniciar_interfaz(Particiones):
         boton_abrir.configure(state="enabled")
         boton_simular.configure(state="enabled")
         #limpiar subventanas
-        for widget in subventana_simulacion.winfo_children():
-            if widget != titulo_simulacion:
+        for widget in subventana_estadisticas.winfo_children():
+            if widget != titulo_estadisticas:
                 widget.destroy()
         for widget in subventana_procesos.winfo_children():
             if widget != titulo_procesos:
@@ -356,6 +251,13 @@ def iniciar_interfaz(Particiones):
         s.reiniciar(ventana)
     boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_reiniciar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
     boton_reiniciar.place(x=1160, y=20)
+    
+    #ventana de estadisticas
+    subventana_estadisticas = ctk.CTkFrame(ventana, width=630, height=600,corner_radius=10)
+    subventana_estadisticas.place(x=720,y=80)
+    subventana_estadisticas.grid_propagate(False)
+    titulo_estadisticas = ctk.CTkLabel(subventana_estadisticas,text="📈 Estadisticas", font=("Segoe UI Variable Display Semib", 20))
+    titulo_estadisticas.place(x=10,y=10)
     
     # subventana para mostrar los procesos
     subventana_procesos = ctk.CTkFrame(ventana, width=360, height=380, corner_radius=10) 

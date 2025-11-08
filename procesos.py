@@ -5,19 +5,6 @@ from entidad import Entidad #importa la clase entidad
 estadosdisponibles = ['Nuevo', 'Listo', 'Ejecucion', 'Suspendido', 'Terminado']
 
 listaProcesos = []
-# lista pública para que la interfaz lea los eventos
-eventos = []
-
-def emitir_evento(msg, tiempo=None):
-    """Añade msg a la lista de eventos. Si se proporciona tiempo, lo antepone."""
-    if tiempo is not None:
-        full = f"TS={tiempo} {msg}"
-    else:
-        full = str(msg)
-    try:
-        eventos.append(full)
-    except Exception:
-        pass
 
 #clase para los procesos
  
@@ -59,13 +46,3 @@ def cargar_procesos(filasProcesos):
         listaProcesos.append(proceso) # guarda cada objeto proceso en una lista
     #para ordenar los procesos por tiempo de arrivo y su id
     ordenar_procesos(listaProcesos)
-    
-    #Informacion de lectura de csv
-    emitir_evento('Se ha realizado la lectura de procesos.csv')
-
-#    for i in range(len(listaProcesos)):
-#        try:
-#            listaProcesos[i].mostrar_atributos()
-#        except Exception:
-            # si mostrar_atributos no existe o falla, escribir evento simple
-#            emitir_evento(f'Proceso cargado: {listaProcesos[i].idproceso}')
