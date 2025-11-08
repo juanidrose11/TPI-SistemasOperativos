@@ -4,12 +4,13 @@ import lector_csv as lector #importa el modulo lector_csv.py
 import procesos as pro #importa el modulo procesos.py
 import simulador as s #importa el modulo simulador.py
 
-texto_tiempo = None
-logs = None
+#variables globales
+texto_tiempo = None #para el tiempo en las estadisticas, es un label
+logs = None #para los logs en las estadisticas, es un textbox
 
 #funcion para la interfaz
 def iniciar_interfaz(Particiones):
-    viejos_logs = []
+    viejos_logs = [] # para guardar logs que ya se imprimieron
     #configuracion de la ventana principal
     ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
     ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
@@ -147,11 +148,11 @@ def iniciar_interfaz(Particiones):
             fila.place(x=10, y=50)
     
     #estadisticas
-    def mostrar_estadisticas(tiempo,nuevos_logs):
+    def mostrar_estadisticas(tiempo,nuevos_logs,listos,suspendidos):
         global texto_tiempo, logs
         
         # actualizar el label del tiempo
-        texto_tiempo.configure(text=f'⌛ Tiempo total: {tiempo} segundos')
+        texto_tiempo.configure(text=f'⌛ Tiempo total: {tiempo} segundos\nProcesos listos: {listos} | Procesos suspendidos: {suspendidos}')
         
         #insertar el nuevo log en el textbox
         for nuevo_log in nuevos_logs:
@@ -165,6 +166,7 @@ def iniciar_interfaz(Particiones):
     def boton_simular():
         global texto_tiempo, logs
         if pro.listaProcesos:
+            #desactivar botones
             boton_abrir.configure(state="disabled")
             boton_simular.configure(state="disabled")
         # antes de iniciar se asegura de que haya procesos cargados
@@ -173,7 +175,7 @@ def iniciar_interfaz(Particiones):
             return
 
         #label que muestra el tiempo                
-        texto = (f'⌛ Tiempo total: {0} segundos')
+        texto = (f'⌛ Tiempo total: {0} segundos\nProcesos listos: {0} | Procesos suspendidos: {0}')
         texto_tiempo = ctk.CTkLabel(
             subventana_estadisticas,
             width=600,
@@ -186,10 +188,10 @@ def iniciar_interfaz(Particiones):
         logs = ctk.CTkTextbox(
             subventana_estadisticas,
             width=600,
-            height=250,
+            height=255,
             font=("Segoe UI Variable Display Semib", 20)
             )
-        logs.place(x=15, y=90)
+        logs.place(x=15, y=120)
         
         # llama a la funcion de inicio de la simulacion
         s.simulador(

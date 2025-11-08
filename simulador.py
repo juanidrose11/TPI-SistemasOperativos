@@ -56,7 +56,7 @@ def paso_simulador():
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron: {memoria.procesos_grandes}')
         #actualizar la interfaz
-        func_estadisticas(tiempo_simulacion,prints)
+        func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
         func_particiones(memoria.Particiones)
         func_procesos(procesos.listaProcesos)
         pausa = True #detener simulacion
@@ -117,7 +117,7 @@ def paso_simulador():
             cpu_actual.tiempo_res -= 1
     #actualizar la interfaz
     func_cpu(cpu_actual)
-    func_estadisticas(tiempo_simulacion,prints)
+    func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
     #tiempo
     tiempo_simulacion += 1
     
@@ -139,7 +139,7 @@ def reanudar():
         
 #funcion reiniciar ESTA NO ANDA TODAVIA
 def reiniciar(ventana):
-    global cpu_actual, cola_terminados, tiempo_simulacion, indice_procesos, pausa, id_siguiente_paso
+    global cpu_actual, cola_terminados, tiempo_simulacion, pausa, id_siguiente_paso, prints
     
     #detener cualquier paso programado
     if id_siguiente_paso is not None:
@@ -150,6 +150,7 @@ def reiniciar(ventana):
     cpu_actual = None
     cola_terminados.clear()
     tiempo_simulacion = 0
+    prints = []
     pausa = True
     
     #resetear listas
