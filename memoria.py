@@ -29,9 +29,9 @@ def cargar_particiones():
     Particiones.append(P2)
     Particiones.append(P3)
     #Informacion de seteo 
-    print("Se han seteado las particiones")
-    for fila in Particiones: 
-        fila.mostrar_atributos()
+    #print("Se han seteado las particiones")
+    #for fila in Particiones: 
+    #    fila.mostrar_atributos()
 
 
 #funcion para resetear las particiones de procesos terminados    
@@ -73,9 +73,9 @@ def best_fit(proc_nuevo):
     #controlar multiprogramacion 5
     if (len(cola_listos) + len(cola_suspendidos)) >= 5:
         multiprogramacion_alcanzada = True
-        if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
-            print ("Listos: ",len(cola_listos)," Suspendidos ",len(cola_suspendidos)," MULTIPROGRAMACION 5")
-            return
+        #if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
+            #print ("Listos: ",len(cola_listos)," Suspendidos ",len(cola_suspendidos)," MULTIPROGRAMACION 5")
+            #return
     #bucle best fit
     for part in Particiones:
         #todas las particiones ocupdas
@@ -90,8 +90,8 @@ def best_fit(proc_nuevo):
             proc_nuevo.idPart = part.par_id 
             proc_nuevo.estado = 'Listo'
             cola_listos.append(proc_nuevo) #añade el proceso a la cola de listos
-            print(f'\n Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
-            print(f'\n Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
+            print(f'Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
+            print(f' Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
             mejorParticion = None
             proceso_cargado = True
             break  # solo rompe el bucle de particiones
@@ -107,8 +107,8 @@ def best_fit(proc_nuevo):
         proc_nuevo.estado = 'Listo'
         proc_nuevo.idPart = mejorParticion.par_id
         cola_listos.append(proc_nuevo) #añade el proceso a la cola de listos
-        print(f'\n Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
-        print(f'\n Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
+        print(f' Se cargó el proceso {proc_nuevo.idproceso} en la partición {proc_nuevo.idPart}')
+        print(f' Se cambió el estado del proceso {proc_nuevo.idproceso} a Listo')
         proceso_cargado = True
     #sacar de suspendido al proceso cargado
     if proceso_cargado and (proc_nuevo in cola_suspendidos):

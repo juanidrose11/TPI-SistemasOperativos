@@ -16,7 +16,7 @@ def asignar_cpu(cola_listos, cpu_actual):
         cpu_actual = cola_listos[0] #se asigna el proceso al procesador
         cpu_actual.estado = "Ejecucion" #cambia su estado
         cola_listos.remove(cola_listos[0]) #saca el proceso de la cola de listos
-        print(f'\nSe cambió el estado del proceso {cpu_actual.idproceso} a Ejecucion')
+        print(f'Se cambió el estado del proceso {cpu_actual.idproceso} a Ejecucion')
     return cpu_actual
     
 #simulador para la cpu
@@ -50,8 +50,8 @@ def paso_simulador():
     #------------------Simulacion--------------------#
     #condicion de fin, si todos los procesos terminaron
     if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
-        print("Carga de trabajo terminada. Procesos ejecutados: \n", len(cola_terminados))
-        print("\nTiempo total de la simulacion: ",tiempo_simulacion,"segundos" )
+        print("Carga de trabajo terminada. Procesos ejecutados: ", len(cola_terminados))
+        print("Tiempo total de la simulacion: ",tiempo_simulacion,"segundos" )
         if memoria.procesos_grandes:
             print("Procesos que no se ejecutaron: ",memoria.procesos_grandes)
         #actualizar la interfaz
@@ -106,7 +106,7 @@ def paso_simulador():
         if cpu_actual.tiempo_res <= 0:
             cpu_actual.estado = 'Terminado'
             cola_terminados.append(cpu_actual)
-            print ("Terminados: \n", len(cola_terminados))
+            print ("Terminados: ", len(cola_terminados))
             memoria.liberar_particion(cpu_actual.idproceso)
             print(f'Se actualizo el estado de {cpu_actual.idproceso} a {cpu_actual.estado}')
             cpu_actual = None
