@@ -53,6 +53,14 @@ def paso_simulador():
     if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
         prints.append(f'Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
         prints.append(f'Tiempo total de la simulacion: {tiempo_simulacion} segundos')
+        suma=0
+        #Aviso de tiempo de espera promedio  
+        b=0 
+        for b in cola_terminados: 
+            suma=suma + b.tiempo_espera
+            print('Suma tiempo esperado')
+        prints.append(f'Tiempo de espera promedio: {suma/len(cola_terminados)}')
+
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron: {memoria.procesos_grandes}')
         #actualizar la interfaz
@@ -119,11 +127,13 @@ def paso_simulador():
     func_cpu(cpu_actual)
     func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
     #tiempo
+    for proc in memoria.cola_listos: 
+        proc.tiempo_espera= proc.tiempo_espera+1 
     tiempo_simulacion += 1
     
     #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
     if len(cola_terminados) <= len(procesos.listaProcesos):
-        id_siguiente_paso = referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
+        id_siguiente_paso = referencia_ventana.after(10, paso_simulador) #1000 es el delay en milisegundos
 
 #funcion de pausa
 def pausar():
