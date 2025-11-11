@@ -53,13 +53,12 @@ def paso_simulador():
     if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
         prints.append(f'Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
         prints.append(f'Tiempo total de la simulacion: {tiempo_simulacion} segundos')
-        suma=0
+        tiempo_espera=0
         #Aviso de tiempo de espera promedio  
         b=0 
         for b in cola_terminados: 
-            suma=suma + b.tiempo_espera
-            print('Suma tiempo esperado')
-        prints.append(f'Tiempo de espera promedio: {suma/len(cola_terminados)}')
+            tiempo_espera=tiempo_espera + b.tiempo_espera     
+        prints.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)}')
 
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron: {memoria.procesos_grandes}')
