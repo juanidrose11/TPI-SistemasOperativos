@@ -42,13 +42,14 @@ def liberar_particion(idproceso):
             
 #funcion para resetear la memoria
 def resetear_memoria():
-    global cola_suspendidos, cola_listos, Particiones,proceso_cargado,proceso_suspendido,procesos_grandes
-    cola_listos = []
-    cola_suspendidos = []
-    Particiones = []
-    procesos_grandes = []
+    global prints_memoria, cola_suspendidos, cola_listos, Particiones,proceso_cargado,proceso_suspendido,procesos_grandes
+    cola_listos.clear()
+    cola_suspendidos.clear()
+    Particiones.clear()
+    procesos_grandes.clear()
     proceso_cargado = False
     proceso_suspendido = False
+    prints_memoria.clear()
     cargar_particiones()
 
 #funcion para asignar procesos a las particiones de la memoria

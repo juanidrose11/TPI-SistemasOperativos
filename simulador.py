@@ -10,6 +10,7 @@ referencia_ventana = None #referencia a la ventana principal
 pausa = True #para pausar y despausar la simulacion
 id_siguiente_paso = None #referencia del siguiente paso luego de pausar
 prints = []
+estadisticas_finales = []
 
 #procesador SRTF    
 def asignar_cpu(cola_listos, cpu_actual):
@@ -21,10 +22,10 @@ def asignar_cpu(cola_listos, cpu_actual):
     return cpu_actual
     
 #simulador para la cpu
-def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_actualizar_procesos, func_actualizar_estadisticas):
+def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_actualizar_procesos, func_actualizar_estadisticas,func_actualizar_estadisticas_finales):
     #variables
     global cpu_actual, cola_terminados, tiempo_simulacion, referencia_ventana
-    global func_cpu, func_particiones, func_procesos, func_estadisticas
+    global func_cpu, func_particiones, func_procesos, func_estadisticas, func_estadisticas_finales
     global pausa
     #referencias para la interfaz
     referencia_ventana = ventana
@@ -32,6 +33,7 @@ def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_ac
     func_particiones = func_actualizar_particiones
     func_procesos = func_actualizar_procesos
     func_estadisticas = func_actualizar_estadisticas
+    func_estadisticas_finales = func_actualizar_estadisticas_finales
     #resetear el estado para la simulacion
     cpu_actual = None
     cola_terminados.clear()
@@ -42,8 +44,9 @@ def simulador(ventana, func_actualizar_cpu, func_actualizar_particiones, func_ac
     
 def paso_simulador():
     global cpu_actual, cola_terminados, tiempo_simulacion, referencia_ventana
-    global pausa, id_siguiente_paso
-    
+    global pausa, id_siguiente_paso, lista
+    tiempo_espera = 0
+    tiempo_retorno = 0
     if pausa:
         id_siguiente_paso = None
         return
@@ -53,16 +56,22 @@ def paso_simulador():
     if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
         prints.append(f'Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
         prints.append(f'Tiempo total de la simulacion: {tiempo_simulacion} segundos')
-        tiempo_espera=0
-        #Aviso de tiempo de espera promedio  
-        b=0 
-        for b in cola_terminados: 
-            tiempo_espera=tiempo_espera + b.tiempo_espera     
-        prints.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)}')
-
+        #Aviso de tiempo de espera y retorno promedio
+        for proc in cola_terminados:
+            tiempo_espera=tiempo_espera + proc.tiempo_espera
+            tiempo_retorno=tiempo_retorno + proc.tiempo_retorno
+            estadisticas_finales.append(f"El tiempo de retorno de {proc.idproceso} es {proc.tiempo_retorno}")
+            estadisticas_finales.append(f"El tiempo de espera de {proc.idproceso} es {proc.tiempo_espera}")
+        estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)}')
+        estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)}')
+        estadisticas_finales.append(f"Rendimiento del sistema: {(len(cola_terminados)/tiempo_simulacion)} procesos por unidad de tiempo")
+        
         if memoria.procesos_grandes:
-            prints.append(f'Procesos que no se ejecutaron: {memoria.procesos_grandes}')
+            prints.append(f'Procesos que no se ejecutaron:')
+            for proc in memoria.procesos_grandes:
+                prints.append(f'|{proc.idproceso}| ')
         #actualizar la interfaz
+        func_estadisticas_finales(estadisticas_finales)
         func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
         func_particiones(memoria.Particiones)
         func_procesos(procesos.listaProcesos)
@@ -112,6 +121,7 @@ def paso_simulador():
     if cpu_actual is not None: #si no hay ningun proceso en la cpu
         if cpu_actual.tiempo_res <= 0:
             cpu_actual.estado = 'Terminado'
+            cpu_actual.tiempo_retorno = tiempo_simulacion - cpu_actual.tiempoArribo
             cola_terminados.append(cpu_actual)
             memoria.liberar_particion(cpu_actual.idproceso)
             prints.append(f'Se actualizo el estado de {cpu_actual.idproceso} a {cpu_actual.estado}')
@@ -126,15 +136,15 @@ def paso_simulador():
     func_cpu(cpu_actual)
     func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
     #tiempo
-    for proc in memoria.cola_listos: 
-        proc.tiempo_espera= proc.tiempo_espera+1 
+    for proc in memoria.cola_listos:
+        proc.tiempo_espera= proc.tiempo_espera + 1
     tiempo_simulacion += 1
     
     #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
     if len(cola_terminados) <= len(procesos.listaProcesos):
-        id_siguiente_paso = referencia_ventana.after(10, paso_simulador) #1000 es el delay en milisegundos
+        id_siguiente_paso = referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
 
-#funcion de pausa
+'''#funcion de pausa
 def pausar():
     global pausa
     pausa = True
@@ -144,11 +154,11 @@ def reanudar():
     global pausa
     if pausa:
         pausa = False
-        paso_simulador()
+        paso_simulador()'''
         
-#funcion reiniciar ESTA NO ANDA TODAVIA
+#funcion reiniciar
 def reiniciar(ventana):
-    global cpu_actual, cola_terminados, tiempo_simulacion, pausa, id_siguiente_paso, prints
+    global id_siguiente_paso, estadisticas_finales, cpu_actual, cola_terminados, tiempo_simulacion, pausa, prints
     
     #detener cualquier paso programado
     if id_siguiente_paso is not None:
@@ -160,6 +170,7 @@ def reiniciar(ventana):
     cola_terminados.clear()
     tiempo_simulacion = 0
     prints = []
+    estadisticas_finales = []
     pausa = True
     
     #resetear listas

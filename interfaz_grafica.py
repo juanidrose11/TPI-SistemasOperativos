@@ -7,10 +7,10 @@ import simulador as s #importa el modulo simulador.py
 #variables globales
 texto_tiempo = None #para el tiempo en las estadisticas, es un label
 logs = None #para los logs en las estadisticas, es un textbox
+viejos_logs = [] # para guardar logs que ya se imprimieron
 
 #funcion para la interfaz
 def iniciar_interfaz(Particiones):
-    viejos_logs = [] # para guardar logs que ya se imprimieron
     #configuracion de la ventana principal
     ctk.set_appearance_mode("system")  # modo de color (system, dark, ligth)
     ctk.set_default_color_theme("lavender.json")  # tema de color (es el archivo json)
@@ -149,7 +149,7 @@ def iniciar_interfaz(Particiones):
     
     #estadisticas
     def mostrar_estadisticas(tiempo,nuevos_logs,listos,suspendidos):
-        global texto_tiempo, logs
+        global texto_tiempo, logs, viejos_logs
         
         # actualizar el label del tiempo
         texto_tiempo.configure(text=f'⌛ Tiempo total: {tiempo} segundos\nProcesos listos: {listos} | Procesos suspendidos: {suspendidos}')
@@ -160,6 +160,19 @@ def iniciar_interfaz(Particiones):
                 logs.insert(index="end", text=f"{tiempo}- {nuevo_log}\n")
                 logs.see("end") # scrolear al final
                 viejos_logs.append(nuevo_log)
+    
+    def estadisticas_finales(lista):
+        subventana_estadisticas_finales = ctk.CTkTextbox(
+            subventana_estadisticas,
+            width=600,
+            height=180,
+            font=("Segoe UI Variable Display Semib", 20)
+            )
+        subventana_estadisticas_finales.place(x=15,y=400)
+        subventana_estadisticas_finales.insert(index="end",text=f"Estadisticas finales\n")
+        for dato in lista:
+            subventana_estadisticas_finales.insert(index="end",text=f"\n{dato}")
+        
         
 
     #boton para iniciar la simulacion
@@ -173,7 +186,7 @@ def iniciar_interfaz(Particiones):
         if not pro.listaProcesos:
             print("Error: No hay procesos cargados para simular.")
             return
-
+        
         #label que muestra el tiempo                
         texto = (f'⌛ Tiempo total: {0} segundos\nProcesos listos: {0} | Procesos suspendidos: {0}')
         texto_tiempo = ctk.CTkLabel(
@@ -199,7 +212,8 @@ def iniciar_interfaz(Particiones):
             mostrar_cpu, 
             mostrar_particiones, 
             mostrar_procesos,
-            mostrar_estadisticas
+            mostrar_estadisticas,
+            estadisticas_finales
         )
     
     boton_simular = ctk.CTkButton(ventana, text="🚀 Iniciar Simulacion", command=boton_simular,font=("Segoe UI Variable Display Semib", 18),width=200,height=50)
@@ -216,7 +230,7 @@ def iniciar_interfaz(Particiones):
     boton_abrir = ctk.CTkButton(ventana, text="📁  Abrir archivo CSV", command=boton_abrir,font=("Segoe UI Variable Display Semib", 18),width=200,height=50) #se pone la funcion sin parentesis para que no se ejecute al iniciar la ventana
     boton_abrir.place(x=20, y=20)
     
-    #boton para pausar la simulacion
+    '''#boton para pausar la simulacion
     def boton_pausar():
         s.pausar()
     boton_pausar = ctk.CTkButton(ventana, text="⏸️ Pausar Simulacion",command=boton_pausar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
@@ -226,7 +240,7 @@ def iniciar_interfaz(Particiones):
     def boton_reanudar():
         s.reanudar()
     boton_pausar = ctk.CTkButton(ventana, text="▶️ Reanudar Simulacion",command=boton_reanudar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
-    boton_pausar.place(x=928, y=20)
+    boton_pausar.place(x=928, y=20)'''
     
     #boton para reiniciar todo
     def boton_reiniciar():
@@ -250,9 +264,15 @@ def iniciar_interfaz(Particiones):
         )
         # centrar el mensaje
         mensaje_inicial_procesos.place(x=20, y=100)
+        #reinicio la lista de logs
+        global viejos_logs
+        viejos_logs.clear()
+        #reinicio global
         s.reiniciar(ventana)
+        
     boton_reiniciar = ctk.CTkButton(ventana, text="🔄 Reiniciar Todo",command=boton_reiniciar,font=("Segoe UI Variable Display Semib", 18),width=190,height=50)
-    boton_reiniciar.place(x=1160, y=20)
+    boton_reiniciar.place(x=720, y=20)
+
     
     #ventana de estadisticas
     subventana_estadisticas = ctk.CTkFrame(ventana, width=630, height=600,corner_radius=10)

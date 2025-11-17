@@ -16,6 +16,7 @@ class Proceso(Entidad):
         self.tiempoIrrupcion = tiempoIrrupcion   # tiempo de irrupcion
         self.tiempo_res = tiempoIrrupcion   # tiempo restante
         self.tiempo_espera = 0   # tiempo de espera
+        self.tiempo_retorno = 0 
         self.idPart = None  # partición asignada
       
         if estado in estadosdisponibles:
