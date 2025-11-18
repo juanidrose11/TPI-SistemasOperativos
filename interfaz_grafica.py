@@ -140,11 +140,10 @@ def iniciar_interfaz(Particiones,resource_path):
         elif not proceso_cpu:
             fila = ctk.CTkLabel(
                 subventana_cpu, 
-                text="\nCPU Libre,\nNo hay ningun proceso\nejecutandose",
+                text="CPU Libre\nNo hay ningun proceso\nejecutandose",
                 font=("Segoe UI Variable Display Semib", 18), 
-                anchor="center",
             )
-            fila.place(x=40, y=50)
+            fila.grid(row=1, column=0, sticky="new")
     #-------------------------------------------------------------------#
     #estadisticas
     def mostrar_estadisticas(tiempo,nuevos_logs,listos,suspendidos):
@@ -257,8 +256,8 @@ def iniciar_interfaz(Particiones,resource_path):
             font=("Segoe UI Variable Display Semib", 18), 
             anchor="center",
         )
-        # colocar el mensaje
-        mensaje_inicial_procesos.grid(row=1, column=0, sticky="nsew")
+        #subventana de procesos
+        crear_subventana_procesos()
         #reinicio la lista de logs
         global viejos_logs
         viejos_logs.clear()
@@ -278,49 +277,54 @@ def iniciar_interfaz(Particiones,resource_path):
     #SUBVENTANAS
     #-------------------------------------------------------------------#
     #subventana de procesos
-    global subventana_procesos, titulo_procesos
-    subventana_procesos = ctk.CTkScrollableFrame(ventana)
-    subventana_procesos.grid(row=1, column=0, sticky="nsew", padx=(10,5), pady=5)
-    subventana_procesos.grid_columnconfigure(0, weight=1)
-    subventana_procesos.grid_rowconfigure(0, weight=1)
-    # titulo, no se destruye al refrescar la tabla
-    titulo_procesos = ctk.CTkLabel(
-        subventana_procesos,
-        text="📟 Procesos",
-        font=("Segoe UI Variable Display Semib", 20),
-        anchor="w"
-    )
-    titulo_procesos.grid(row=0, column=0, columnspan=5, sticky="nsew", pady=5)
-    # mensaje inicial
-    mensaje_inicial_procesos = ctk.CTkLabel(
-        subventana_procesos, 
-        text="\nNo hay ningun proceso.\nPuede cargarlos en el boton:\n'Abrir archivo CSV'",
-        font=("Segoe UI Variable Display Semib", 18),
-        anchor="center",
-    )
-    # colocar el mensaje
-    mensaje_inicial_procesos.grid(row=1, column=0, sticky="nsew")
+    def crear_subventana_procesos():
+        global subventana_procesos, titulo_procesos
+        subventana_procesos = ctk.CTkScrollableFrame(ventana)
+        subventana_procesos.grid(row=1, column=0, sticky="nsew", padx=(10,5), pady=5)
+        subventana_procesos.grid_columnconfigure(0, weight=1)
+        subventana_procesos.grid_rowconfigure(0, weight=1)
+        # titulo, no se destruye al refrescar la tabla
+        titulo_procesos = ctk.CTkLabel(
+            subventana_procesos,
+            text="📟 Procesos",
+            font=("Segoe UI Variable Display Semib", 20),
+            anchor="w"
+        )
+        titulo_procesos.grid(row=0, column=0, columnspan=5, sticky="nsew", pady=5)
+        # mensaje inicial
+        mensaje_inicial_procesos = ctk.CTkLabel(
+            subventana_procesos, 
+            text="\nNo hay ningun proceso.\nPuede cargarlos en el boton:\n'Abrir archivo CSV'",
+            font=("Segoe UI Variable Display Semib", 18),
+            anchor="center",
+        )
+        # colocar el mensaje
+        mensaje_inicial_procesos.grid(row=1, column=0, sticky="nsew")
+    crear_subventana_procesos()
     #-------------------------------------------------------------------#
     #subventana cpu
     global subventana_cpu, titulo_cpu
     subventana_cpu = ctk.CTkFrame(ventana)
     subventana_cpu.grid(row=1, column=1, sticky="nsew", padx=10, pady=5)
+    #configuracion de columnas de esta subventana
+    subventana_cpu.grid_columnconfigure(0, weight=1)
+    subventana_cpu.grid_rowconfigure(0, weight=1)
+    subventana_cpu.grid_rowconfigure(1, weight=9)
     #titulo
     titulo_cpu = ctk.CTkLabel(
         subventana_cpu,
         text="💻  CPU",
         font=("Segoe UI Variable Display Semib", 20),
-        anchor="w"
     )
-    #titulo_cpu.grid(row=0, column=0, sticky="w", padx=10,pady=20)
-    titulo_cpu.place(x=10, y=10)
+    titulo_cpu.grid(row=0, column=0, sticky="nw",padx=10, pady=15)
+    #mensaje inicial
     mensaje_inicial_cpu = ctk.CTkLabel(
         subventana_cpu, 
-        text="\nCPU Libre,\nNo hay ningun proceso\nejecutandose",
+        text="CPU Libre\nNo hay ningun proceso\nejecutandose",
         font=("Segoe UI Variable Display Semib", 18),
-        anchor="center",
     )
-    mensaje_inicial_cpu.place(x=40, y=50)
+    mensaje_inicial_cpu.grid(row=1, column=0, sticky="new")
+    
     #-------------------------------------------------------------------#
     #subventana Particiones
     subventana_particiones = ctk.CTkFrame(ventana) 
