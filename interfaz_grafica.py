@@ -9,9 +9,9 @@ texto_tiempo = None
 logs = None
 viejos_logs = []
 
-def iniciar_interfaz(Particiones):
+def iniciar_interfaz(Particiones,resource_path):
     ctk.set_appearance_mode("system")
-    ctk.set_default_color_theme("lavender.json")
+    ctk.set_default_color_theme(resource_path("lavender.json"))
     ventana = ctk.CTk()
     ventana.title("Simulador del Equipo KernelCrew")
     ventana.geometry("1024x680")
