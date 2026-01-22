@@ -74,9 +74,9 @@ def iniciar_interfaz(Particiones,resource_path):
                 widget.destroy()
                 
         # Frame scrollable para las particiones
-        scroll_frame = ctk.CTkFrame(subventana_particiones,width=100,height=120)
+        scroll_frame = ctk.CTkFrame(subventana_particiones,width=100,height=140)
         scroll_frame.grid_propagate(False)
-        
+
         # Coloca el scrollable frame en la celda del subventana_particiones (Fila 1)
         subventana_particiones.grid_rowconfigure(1, weight=1) # Asegurar que la fila de contenido se expanda
         scroll_frame.grid(row=1, column=0, padx=15, pady=(0, 10), sticky="nsew")
@@ -113,7 +113,7 @@ def iniciar_interfaz(Particiones,resource_path):
                     font=("Segoe UI Variable Display Semib", 16),
                     anchor="center" 
                 )
-                datos_label.grid(row=row_index, column=col, padx=5, pady=1, sticky="nsew")
+                datos_label.grid(row=row_index, column=col, padx=5, pady=0, sticky="nsew")
     #-------------------------------------------------------------------#
     #cpu
     def mostrar_cpu(proceso_cpu):

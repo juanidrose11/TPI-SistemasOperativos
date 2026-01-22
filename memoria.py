@@ -7,6 +7,7 @@ procesos_grandes = [] #lista para procesos que no entran
 proceso_cargado = False
 proceso_suspendido = False
 prints_memoria = []
+procesos_en_cpu = 0 #con esta variable controlo si hay un proceso en la cpu para la multiprogramcaion
 
 #clase para las particiones
 class Particion(Entidad): 
@@ -69,7 +70,7 @@ def best_fit(proc_nuevo):
         procesos_grandes.append(proc_nuevo)
         return
     #controlar multiprogramacion 5
-    if (len(cola_listos) + len(cola_suspendidos)) >= 5:
+    if (len(cola_listos) + len(cola_suspendidos)) + procesos_en_cpu >= 5:
         multiprogramacion_alcanzada = True
         if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
             return
