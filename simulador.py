@@ -60,11 +60,11 @@ def paso_simulador():
         for proc in cola_terminados:
             tiempo_espera=tiempo_espera + proc.tiempo_espera
             tiempo_retorno=tiempo_retorno + proc.tiempo_retorno
-            estadisticas_finales.append(f"El tiempo de retorno de {proc.idproceso} es {proc.tiempo_retorno}")
-            estadisticas_finales.append(f"El tiempo de espera de {proc.idproceso} es {proc.tiempo_espera}")
-        estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)}')
-        estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)}')
-        estadisticas_finales.append(f"Rendimiento del sistema: {(len(cola_terminados)/tiempo_simulacion)} procesos por unidad de tiempo")
+            estadisticas_finales.append(f"El tiempo de retorno de {proc.idproceso} es {proc.tiempo_retorno} segundos")
+            estadisticas_finales.append(f"El tiempo de espera de {proc.idproceso} es {proc.tiempo_espera} segundos")
+        estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)} segundos')
+        estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)} segundos')
+        estadisticas_finales.append(f"Rendimiento del sistema (throughput): {(len(cola_terminados)/tiempo_simulacion)} procesos por unidad de tiempo")
         
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron:')
@@ -103,6 +103,7 @@ def paso_simulador():
         #SRTF
         if cpu_actual is None: #ningun proceso en cpu
             cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual) #asigna el proceso a la cpu
+            memoria.procesos_en_cpu = 1
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
@@ -113,6 +114,7 @@ def paso_simulador():
             cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual) #proceso nuevo a la cpu
             prints.append(f'El proceso {cpu_actual.idproceso} expropió al proceso {proceso_expropiado.idproceso} de la cpu')
             memoria.cola_listos.insert(0,proceso_expropiado) #agrega el expropiado a listos en primera posicion
+            memoria.procesos_en_cpu = 1
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
@@ -127,6 +129,7 @@ def paso_simulador():
             prints.append(f'Se actualizo el estado de {cpu_actual.idproceso} a {cpu_actual.estado}')
             prints.append (f'Procesos terminados: {len(cola_terminados)}')
             cpu_actual = None
+            memoria.procesos_en_cpu = 0
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
