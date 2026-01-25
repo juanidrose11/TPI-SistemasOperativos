@@ -112,10 +112,15 @@ def best_fit(proc_nuevo):
     if proceso_cargado and (proc_nuevo in cola_suspendidos):
         prints_memoria.append(f'Se cargó el proceso suspendido {proc_nuevo.idproceso} a la memoria')
         cola_suspendidos.remove(proc_nuevo)
+   
     #agregar proceso no cargado a suspendido
     if not proceso_cargado and not multiprogramacion_alcanzada:
         if not (proc_nuevo in cola_suspendidos):
             proceso_suspendido = True
             proc_nuevo.estado = 'Suspendido'
             prints_memoria.append(f'El proceso {proc_nuevo.idproceso} pasó a {proc_nuevo.estado}')
-            cola_suspendidos.append(proc_nuevo)      
+            cola_suspendidos.append(proc_nuevo)
+
+    #ordenar listas
+    cola_listos.sort(key=lambda proceso: proceso.tiempo_res)
+    cola_suspendidos.sort(key=lambda proceso: proceso.tamaño, reverse=True) #ordenar de mayor a menor tamaño

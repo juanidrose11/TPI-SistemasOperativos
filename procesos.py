@@ -18,6 +18,7 @@ class Proceso(Entidad):
         self.tiempo_espera = 0   # tiempo de espera
         self.tiempo_retorno = 0 
         self.idPart = None  # partición asignada
+        self.entro_a_listos = 0
       
         if estado in estadosdisponibles:
             self.estado = estado
