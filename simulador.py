@@ -56,19 +56,60 @@ def paso_simulador():
         return
     
     #------------------Simulacion--------------------#
+    #1-CPU
+    #manejo del tiempo y terminacion de procesos
+    if cpu_actual is not None: #si no hay ningun proceso en la cpu
+        cpu_actual.tiempo_res -= 1
+
+        # si termina en ESTE instante
+        if cpu_actual.tiempo_res == 0:
+            prints.append(f'EL PROCESO {cpu_actual.idproceso} TERMINO EN {tiempo_simulacion}')
+            cpu_actual.estado = 'Terminado'
+            cpu_actual.tiempo_retorno = (tiempo_simulacion + 1) - cpu_actual.tiempoArribo
+            cola_terminados.append(cpu_actual)
+            memoria.liberar_particion(cpu_actual.idproceso)
+            prints.append(f'Se actualizo el estado de {cpu_actual.idproceso} a Terminado')
+            prints.append(f'Procesos terminados: {len(cola_terminados)}')
+            cpu_actual = None
+            memoria.procesos_en_cpu = 0
+            #cargar a memoria en el mismo instante
+            for proceso_suspendido in memoria.cola_suspendidos:
+                memoria.best_fit(proceso_suspendido)
+                if memoria.proceso_cargado: 
+                    #actualizar la interfaz
+                    prints.extend(memoria.prints_memoria)
+                    func_particiones(memoria.Particiones)
+                    func_procesos(procesos.listaProcesos)
+                    break
+            for proceso in procesos.listaProcesos:
+                if proceso.estado == 'Nuevo' and proceso.tiempoArribo <= tiempo_simulacion:
+                    memoria.best_fit(proceso)
+                    if memoria.proceso_cargado or memoria.proceso_suspendido: 
+                        #actualizar la interfaz
+                        prints.extend(memoria.prints_memoria)
+                        func_particiones(memoria.Particiones)
+                        func_procesos(procesos.listaProcesos)
+                        break
+            #carga un proceso en el mismo instante
+            if memoria.cola_listos:
+                cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
+                memoria.procesos_en_cpu = 1
+
     #condicion de fin, si todos los procesos terminaron
     if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
         prints.append(f'Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
         prints.append(f'Tiempo total de la simulacion: {tiempo_simulacion} segundos')
         #Aviso de tiempo de espera y retorno promedio
         for proc in cola_terminados:
+            proc.tiempo_espera = proc.tiempo_retorno - proc.tiempoIrrupcion
             tiempo_espera=tiempo_espera + proc.tiempo_espera
             tiempo_retorno=tiempo_retorno + proc.tiempo_retorno
-            estadisticas_finales.append(f"El tiempo de retorno de {proc.idproceso} es {proc.tiempo_retorno} segundos")
-            estadisticas_finales.append(f"El tiempo de espera de {proc.idproceso} es {proc.tiempo_espera} segundos")
+            estadisticas_finales.append(
+                f"Tiempos de {proc.idproceso} - Retorno: {proc.tiempo_retorno} segundos - Espera: {proc.tiempo_espera} segundos"
+            )
         estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)} segundos')
         estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)} segundos')
-        estadisticas_finales.append(f"Rendimiento del sistema (throughput): {(len(cola_terminados)/tiempo_simulacion)} procesos por unidad de tiempo")
+        estadisticas_finales.append(f"Rendimiento del sistema (throughput): {round((len(cola_terminados)/tiempo_simulacion),4)} procesos por unidad de tiempo")
         
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron:')
@@ -88,6 +129,7 @@ def paso_simulador():
             memoria.best_fit(proceso_suspendido)
             if memoria.proceso_cargado:
                 #actualizar la interfaz
+                prints.extend(memoria.prints_memoria)
                 func_particiones(memoria.Particiones)
                 func_procesos(procesos.listaProcesos)
 
@@ -111,7 +153,7 @@ def paso_simulador():
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
-        elif memoria.cola_listos[0].tiempoIrrupcion < cpu_actual.tiempo_res: #expropiacion
+        elif memoria.cola_listos[0].tiempo_res < cpu_actual.tiempo_res: #expropiacion
             cpu_actual.estado = 'Listo' #proceso expropiado a listo
             prints.append(f'Se actualizo el estado del proceso {cpu_actual.idproceso}: {cpu_actual.estado}')
             proceso_expropiado = cpu_actual
@@ -122,32 +164,11 @@ def paso_simulador():
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
-    
-    #manejo del tiempo y terminacion de procesos
-    if cpu_actual is not None: #si no hay ningun proceso en la cpu
-        cpu_actual.tiempo_res -= 1
-
-        # si termina en ESTE instante
-        if cpu_actual.tiempo_res == 0:
-            cpu_actual.estado = 'Terminado'
-            cpu_actual.tiempo_retorno = tiempo_simulacion + 1 - cpu_actual.tiempoArribo
-            cola_terminados.append(cpu_actual)
-            memoria.liberar_particion(cpu_actual.idproceso)
-            prints.append(f'Se actualizo el estado de {cpu_actual.idproceso} a Terminado')
-            prints.append(f'Procesos terminados: {len(cola_terminados)}')
-            cpu_actual = None
-            memoria.procesos_en_cpu = 0
-            #carga un proceso en el mismo instante
-            if memoria.cola_listos:
-                cpu_actual = asignar_cpu(memoria.cola_listos, cpu_actual)
-                memoria.procesos_en_cpu = 1
 
     #actualizar la interfaz
     func_cpu(cpu_actual)
     func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
-    #tiempo
-    for proc in memoria.cola_listos:
-        proc.tiempo_espera= proc.tiempo_espera + 1
+    #tiempo total de la simulacion
     tiempo_simulacion += 1
     
     #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
