@@ -124,4 +124,4 @@ def best_fit(proc_nuevo):
 
     #ordenar listas
     cola_listos.sort(key=lambda proceso: proceso.tiempo_res)
-    cola_suspendidos.sort(key=lambda proceso: proceso.tiempo_res) #ordenar
+    cola_suspendidos.sort(key=lambda proceso: proceso.tiempo_res,reverse=True) #ordenar

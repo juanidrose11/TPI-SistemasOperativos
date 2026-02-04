@@ -62,9 +62,8 @@ def paso_simulador():
         cpu_actual.tiempo_res -= 1
         #ver si termina
         if cpu_actual.tiempo_res == 0:
-            prints.append(f'EL PROCESO {cpu_actual.idproceso} TERMINO EN {tiempo_simulacion}')
             cpu_actual.estado = 'Terminado'
-            cpu_actual.tiempo_retorno = (tiempo_simulacion + 1) - cpu_actual.tiempoArribo
+            cpu_actual.tiempo_retorno = tiempo_simulacion - cpu_actual.tiempoArribo
             cola_terminados.append(cpu_actual)
             memoria.liberar_particion(cpu_actual.idproceso)
             prints.append(f'Se actualizo el estado de {cpu_actual.idproceso} a Terminado')
@@ -122,6 +121,7 @@ def paso_simulador():
     if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
         prints.append(f'Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
         prints.append(f'Tiempo total de la simulacion: {tiempo_simulacion} segundos')
+        estadisticas_finales.append("Procesos ordenados por orden de ejecucion")
         #Aviso de tiempo de espera y retorno promedio
         for proc in cola_terminados:
             proc.tiempo_espera = proc.tiempo_retorno - proc.tiempoIrrupcion
@@ -132,7 +132,7 @@ def paso_simulador():
             )
         estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)} segundos')
         estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)} segundos')
-        estadisticas_finales.append(f"Rendimiento del sistema (throughput): {round((len(cola_terminados)/tiempo_simulacion),4)} procesos por unidad de tiempo")
+        estadisticas_finales.append(f"Rendimiento del sistema (throughput): {round((len(cola_terminados)/tiempo_simulacion),4)} procesos por segundo")
         
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron:')
@@ -148,7 +148,7 @@ def paso_simulador():
     #tiempo total de la simulacion
     tiempo_simulacion += 1
     #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
-    id_siguiente_paso = referencia_ventana.after(10, paso_simulador) #1000 es el delay en milisegundos
+    id_siguiente_paso = referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
 
 
 #funcion reiniciar
