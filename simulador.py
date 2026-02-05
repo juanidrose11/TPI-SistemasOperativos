@@ -15,9 +15,13 @@ estadisticas_finales = []
 #procesador SRTF    
 def asignar_cpu(cola_listos, cpu_actual):
     if cola_listos:
-        cpu_actual = cola_listos[0] #se asigna el proceso al procesador
-        cpu_actual.estado = "Ejecucion" #cambia su estado
-        cola_listos.remove(cola_listos[0]) #saca el proceso de la cola de listos
+        #buscar el proceso con menor tiempo restante
+        proceso_menor = min(cola_listos, key=lambda p: p.tiempo_res)
+        #asignarlo a la CPU
+        cpu_actual = proceso_menor
+        cpu_actual.estado = "Ejecucion"
+        #quitarlo de la cola de listos
+        cola_listos.remove(proceso_menor)
         prints.append(f'Se cambió el estado del proceso {cpu_actual.idproceso} a Ejecucion')
     return cpu_actual
     
@@ -60,11 +64,11 @@ def paso_simulador():
         for proc in cola_terminados:
             tiempo_espera=tiempo_espera + proc.tiempo_espera
             tiempo_retorno=tiempo_retorno + proc.tiempo_retorno
-            estadisticas_finales.append(f"El tiempo de retorno de {proc.idproceso} es {proc.tiempo_retorno} segundos")
-            estadisticas_finales.append(f"El tiempo de espera de {proc.idproceso} es {proc.tiempo_espera} segundos")
-        estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)} segundos')
-        estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)} segundos')
-        estadisticas_finales.append(f"Rendimiento del sistema (throughput): {(len(cola_terminados)/tiempo_simulacion)} procesos por unidad de tiempo")
+            estadisticas_finales.append(f"El tiempo de retorno de {proc.idproceso} es {proc.tiempo_retorno}")
+            estadisticas_finales.append(f"El tiempo de espera de {proc.idproceso} es {proc.tiempo_espera}")
+        estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)}')
+        estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)}')
+        estadisticas_finales.append(f"Rendimiento del sistema: {(len(cola_terminados)/tiempo_simulacion)} procesos por unidad de tiempo")
         
         if memoria.procesos_grandes:
             prints.append(f'Procesos que no se ejecutaron:')
@@ -88,17 +92,8 @@ def paso_simulador():
                 prints.extend(memoria.prints_memoria)
                 func_particiones(memoria.Particiones)
                 func_procesos(procesos.listaProcesos)
-        
-    #memoria, para procesos suspendidos
-    if memoria.cola_suspendidos:
-        for proceso_suspendido in memoria.cola_suspendidos:
-            memoria.best_fit(proceso_suspendido)
-            if memoria.proceso_cargado:
-                #actualizar la interfaz
-                func_particiones(memoria.Particiones)
-                func_procesos(procesos.listaProcesos)
-            
-    #CPU
+
+    #3-SRTF
     if memoria.cola_listos and memoria.cola_listos[0].tiempoArribo <= tiempo_simulacion:
         #SRTF
         if cpu_actual is None: #ningun proceso en cpu
@@ -107,7 +102,7 @@ def paso_simulador():
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
-        elif memoria.cola_listos[0].tiempoIrrupcion < cpu_actual.tiempo_res: #expropiacion
+        elif memoria.cola_listos[0].tiempo_res < cpu_actual.tiempo_res: #expropiacion
             cpu_actual.estado = 'Listo' #proceso expropiado a listo
             prints.append(f'Se actualizo el estado del proceso {cpu_actual.idproceso}: {cpu_actual.estado}')
             proceso_expropiado = cpu_actual
@@ -129,7 +124,6 @@ def paso_simulador():
             prints.append(f'Se actualizo el estado de {cpu_actual.idproceso} a {cpu_actual.estado}')
             prints.append (f'Procesos terminados: {len(cola_terminados)}')
             cpu_actual = None
-            memoria.procesos_en_cpu = 0
             #actualizar la interfaz
             func_particiones(memoria.Particiones)
             func_procesos(procesos.listaProcesos)
@@ -138,27 +132,40 @@ def paso_simulador():
     #actualizar la interfaz
     func_cpu(cpu_actual)
     func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
-    #tiempo
-    for proc in memoria.cola_listos:
-        proc.tiempo_espera= proc.tiempo_espera + 1
-    tiempo_simulacion += 1
-    
-    #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
-    if len(cola_terminados) <= len(procesos.listaProcesos):
-        id_siguiente_paso = referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
-
-'''#funcion de pausa
-def pausar():
-    global pausa
-    pausa = True
-
-#funcion para reanudar
-def reanudar():
-    global pausa
-    if pausa:
-        pausa = False
-        paso_simulador()'''
+    #condicion de fin, si todos los procesos terminaron
+    if (len(cola_terminados) + len(memoria.procesos_grandes)) == len(procesos.listaProcesos):
+        prints.append(f'Carga de trabajo terminada. Procesos ejecutados: {len(cola_terminados)}')
+        prints.append(f'Tiempo total de la simulacion: {tiempo_simulacion} segundos')
+        estadisticas_finales.append("Procesos ordenados por orden de ejecucion")
+        #Aviso de tiempo de espera y retorno promedio
+        for proc in cola_terminados:
+            proc.tiempo_espera = proc.tiempo_retorno - proc.tiempoIrrupcion
+            tiempo_espera=tiempo_espera + proc.tiempo_espera
+            tiempo_retorno=tiempo_retorno + proc.tiempo_retorno
+            estadisticas_finales.append(
+                f"Tiempos de {proc.idproceso} - Retorno: {proc.tiempo_retorno} segundos - Espera: {proc.tiempo_espera} segundos"
+            )
+        estadisticas_finales.append(f'Tiempo de retorno promedio: {round(tiempo_retorno/len(cola_terminados),2)} segundos')
+        estadisticas_finales.append(f'Tiempo de espera promedio: {round(tiempo_espera/len(cola_terminados),2)} segundos')
+        estadisticas_finales.append(f"Rendimiento del sistema (throughput): {round((len(cola_terminados)/tiempo_simulacion),4)} procesos por segundo")
         
+        if memoria.procesos_grandes:
+            prints.append(f'Procesos que no se ejecutaron:')
+            for proc in memoria.procesos_grandes:
+                prints.append(f'|{proc.idproceso}| ')
+        #actualizar la interfaz
+        func_estadisticas_finales(estadisticas_finales)
+        func_estadisticas(tiempo_simulacion,prints,len(memoria.cola_listos),len(memoria.cola_suspendidos))
+        func_particiones(memoria.Particiones)
+        func_procesos(procesos.listaProcesos)
+        pausa = True #detener simulacion
+        return
+    #tiempo total de la simulacion
+    tiempo_simulacion += 1
+    #siguiente paso de la simulacion, avanza a la siguiente unidad de tiempo
+    id_siguiente_paso = referencia_ventana.after(1000, paso_simulador) #1000 es el delay en milisegundos
+
+
 #funcion reiniciar
 def reiniciar(ventana):
     global id_siguiente_paso, estadisticas_finales, cpu_actual, cola_terminados, tiempo_simulacion, pausa, prints
@@ -182,4 +189,4 @@ def reiniciar(ventana):
     
     #actualizar la interfaz al estado inicial
     func_cpu(None)
-    func_particiones(memoria.Particiones)       
+    func_particiones(memoria.Particiones)
