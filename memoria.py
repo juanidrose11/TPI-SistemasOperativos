@@ -7,6 +7,7 @@ procesos_grandes = [] #lista para procesos que no entran
 proceso_cargado = False
 proceso_suspendido = False
 prints_memoria = []
+procesos_en_cpu = 0 #con esta variable controlo si hay un proceso en la cpu para la multiprogramcaion
 
 #clase para las particiones
 class Particion(Entidad): 
@@ -42,7 +43,7 @@ def liberar_particion(idproceso):
             
 #funcion para resetear la memoria
 def resetear_memoria():
-    global prints_memoria, cola_suspendidos, cola_listos, Particiones,proceso_cargado,proceso_suspendido,procesos_grandes
+    global procesos_en_cpu,prints_memoria, cola_suspendidos, cola_listos, Particiones,proceso_cargado,proceso_suspendido,procesos_grandes
     cola_listos.clear()
     cola_suspendidos.clear()
     Particiones.clear()
@@ -50,6 +51,7 @@ def resetear_memoria():
     proceso_cargado = False
     proceso_suspendido = False
     prints_memoria.clear()
+    procesos_en_cpu = 0
     cargar_particiones()
 
 #funcion para asignar procesos a las particiones de la memoria
@@ -69,7 +71,7 @@ def best_fit(proc_nuevo):
         procesos_grandes.append(proc_nuevo)
         return
     #controlar multiprogramacion 5
-    if (len(cola_listos) + len(cola_suspendidos)) >= 5:
+    if (len(cola_listos) + len(cola_suspendidos)) + procesos_en_cpu >= 5:
         multiprogramacion_alcanzada = True
         if sum(1 for p in Particiones if p.estado == 'Ocupado') == 4:
             return
@@ -111,10 +113,15 @@ def best_fit(proc_nuevo):
     if proceso_cargado and (proc_nuevo in cola_suspendidos):
         prints_memoria.append(f'Se cargó el proceso suspendido {proc_nuevo.idproceso} a la memoria')
         cola_suspendidos.remove(proc_nuevo)
+   
     #agregar proceso no cargado a suspendido
     if not proceso_cargado and not multiprogramacion_alcanzada:
         if not (proc_nuevo in cola_suspendidos):
             proceso_suspendido = True
             proc_nuevo.estado = 'Suspendido'
             prints_memoria.append(f'El proceso {proc_nuevo.idproceso} pasó a {proc_nuevo.estado}')
-            cola_suspendidos.append(proc_nuevo)      
+            cola_suspendidos.append(proc_nuevo)
+
+    #ordenar listas
+    cola_listos.sort(key=lambda proceso: proceso.tiempo_res)
+    cola_suspendidos.sort(key=lambda proceso: proceso.tiempo_res,reverse=True) #ordenar
